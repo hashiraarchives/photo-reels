@@ -1,45 +1,46 @@
 {
- "updated": "2026-11-28",
- "n_measured": 153,
+ "updated": "2026-11-29",
+ "n_measured": 157,
  "median_first_days_views": {
-  "short": 981.5,
-  "long": 103
+  "short": 975,
+  "long": 107.0
  },
  "median_retention": {
   "short": 64.1,
   "long": 11.05
  },
  "short_kind_weights": {
-  "star": 0.169,
-  "theme": 0.368,
-  "timeline": 0.463
+  "star": 0.173,
+  "theme": 0.365,
+  "timeline": 0.461
  },
  "short_theme_weights": {
-  "talkies": 0.082,
-  "silent": 0.132,
-  "golden": 0.175,
-  "war": 0.122,
-  "fifties": 0.075,
-  "nicknames": 0.166,
-  "oscars": 0.078,
-  "couples": 0.096,
-  "beach": 0.075
+  "talkies": 0.074,
+  "silent": 0.134,
+  "golden": 0.177,
+  "war": 0.123,
+  "fifties": 0.074,
+  "nicknames": 0.167,
+  "oscars": 0.079,
+  "couples": 0.097,
+  "beach": 0.074
  },
- "long_theme_rate": 0.34,
+ "long_theme_rate": 0.36,
+ "thumb_poster_rate": 0.6,
  "followups": [],
  "report": [
-  "long:star                    n=20  score=+0.08",
-  "short:theme:golden           n=6   score=+0.04",
+  "short:theme:golden           n=6   score=+0.05",
+  "long:star                    n=21  score=+0.04",
   "short:theme:nicknames        n=2   score=+0.02",
-  "long:mixed                   n=15  score=-0.05",
+  "long:mixed                   n=15  score=-0.08",
   "short:theme:silent           n=3   score=-0.08",
   "short:theme:war              n=5   score=-0.12",
-  "short:theme:couples          n=5   score=-0.23",
-  "short:timeline               n=72  score=-0.29",
-  "short:theme:talkies          n=5   score=-0.30",
-  "short:theme:oscars           n=5   score=-0.32",
-  "short:theme                  n=40  score=-0.39",
-  "short:theme:beach            n=5   score=-0.52",
+  "short:theme:couples          n=5   score=-0.22",
+  "short:timeline               n=74  score=-0.30",
+  "short:theme:oscars           n=5   score=-0.31",
+  "short:theme:talkies          n=6   score=-0.38",
+  "short:theme                  n=41  score=-0.40",
+  "short:theme:beach            n=5   score=-0.51",
   "short:theme:fifties          n=4   score=-0.71",
   "short:star                   n=6   score=-0.74"
  ]

@@ -66,12 +66,6 @@
   "I'm gonna make him an offer he can't refuse."
  ],
  "events": [
-  "The Jazz Singer brought spoken dialogue to the movies",
-  "King Kong climbed the Empire State Building",
-  "CinemaScope debuted with The Robe",
-  "Becky Sharp became the first feature in three-strip Technicolor",
-  "Singin' in the Rain premiered",
-  "The Jazz Singer brought spoken dialogue to the movies",
   "Disney's Snow White became America's first full-length animated feature",
   "Miracle on 34th Street premiered",
   "The Jazz Singer brought spoken dialogue to the movies",
@@ -125,11 +119,15 @@
   "Hitchcock's Psycho shocked audiences",
   "Clara Bow became the 'It Girl' in It",
   "the Production Code began to be strictly enforced",
-  "Dr. No introduced James Bond to movie audiences"
+  "Dr. No introduced James Bond to movie audiences",
+  "Citizen Kane premiered",
+  "Betty Grable posed for the most famous pinup photo of the war",
+  "the war ended and Hollywood's stars came home",
+  "Rudolph Valentino became a sensation in The Sheik",
+  "the first Academy Awards were presented in Hollywood",
+  "Don Juan premiered with a synchronized score and sound effects"
  ],
  "prompts": [
-  "Which era would you visit?",
-  "Remember these faces?",
   "Who did we miss?",
   "Which era would you visit?",
   "Drive-in or movie palace?",
@@ -147,13 +145,11 @@
   "Best year for movies?",
   "Which era would you visit?",
   "Remember these faces?",
-  "Who did we miss?"
+  "Who did we miss?",
+  "Who did Dad have a pinup of?",
+  "Which era would you visit?"
  ],
  "themes": [
-  "beach",
-  "couples",
-  "silent",
-  "fifties",
   "nicknames",
   "war",
   "golden",
@@ -179,7 +175,11 @@
   "nicknames",
   "beach",
   "couples",
-  "golden"
+  "golden",
+  "talkies",
+  "war",
+  "beach",
+  "silent"
  ],
  "lf_themes": [
   "beach",
