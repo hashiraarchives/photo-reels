@@ -66,16 +66,6 @@
   "I'm gonna make him an offer he can't refuse."
  ],
  "events": [
-  "Disney's Snow White became America's first full-length animated feature",
-  "Miracle on 34th Street premiered",
-  "The Jazz Singer brought spoken dialogue to the movies",
-  "the Production Code began to be strictly enforced",
-  "American movie attendance hit its postwar peak",
-  "Elvis Presley starred in Jailhouse Rock",
-  "Grace Kelly starred in Rear Window and The Country Girl",
-  "Disneyland opened in Anaheim, California",
-  "Ben-Hur and Some Like It Hot both premiered",
-  "television's first Emmy Awards were presented",
   "The Jazz Singer brought spoken dialogue to the movies",
   "Becky Sharp became the first feature in three-strip Technicolor",
   "Mickey Mouse debuted in Steamboat Willie",
@@ -125,13 +115,19 @@
   "the war ended and Hollywood's stars came home",
   "Rudolph Valentino became a sensation in The Sheik",
   "the first Academy Awards were presented in Hollywood",
-  "Don Juan premiered with a synchronized score and sound effects"
+  "Don Juan premiered with a synchronized score and sound effects",
+  "The Jazz Singer brought spoken dialogue to the movies",
+  "Ben-Hur became the most expensive silent film ever made",
+  "Dracula and Frankenstein started Universal's monster craze",
+  "Disney's Snow White became America's first full-length animated feature",
+  "The Jazz Singer brought spoken dialogue to the movies",
+  "Hitchcock's Psycho shocked audiences",
+  "American movie attendance hit its postwar peak",
+  "Rudolph Valentino became a sensation in The Sheik",
+  "the Production Code began to be strictly enforced",
+  "Greta Garbo spoke her first lines on screen in Anna Christie"
  ],
  "prompts": [
-  "Who did we miss?",
-  "Which era would you visit?",
-  "Drive-in or movie palace?",
-  "Who did we miss?",
   "Silent or talkie?",
   "Which decade was the best?",
   "Remember these faces?",
@@ -147,7 +143,11 @@
   "Remember these faces?",
   "Who did we miss?",
   "Who did Dad have a pinup of?",
-  "Which era would you visit?"
+  "Which era would you visit?",
+  "Who did we miss?",
+  "Which decade was the best?",
+  "Which era would you visit?",
+  "Who did we miss?"
  ],
  "themes": [
   "nicknames",
