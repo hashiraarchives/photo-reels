@@ -63,18 +63,11 @@
   "The calla lilies are in bloom again.",
   "Kiss me. Kiss me as if it were the last time.",
   "Toto, I've a feeling we're not in Kansas anymore.",
-  "I'm gonna make him an offer he can't refuse."
+  "I'm gonna make him an offer he can't refuse.",
+  "The stuff that dreams are made of.",
+  "I can be smart when it's important, but most men don't like it."
  ],
  "events": [
-  "The Jazz Singer brought spoken dialogue to the movies",
-  "Becky Sharp became the first feature in three-strip Technicolor",
-  "Mickey Mouse debuted in Steamboat Willie",
-  "Greta Garbo spoke her first lines on screen in Anna Christie",
-  "King Kong climbed the Empire State Building",
-  "Rudolph Valentino became a sensation in The Sheik",
-  "The Adventures of Robin Hood dazzled audiences in Technicolor",
-  "Betty Grable posed for the most famous pinup photo of the war",
-  "Gone with the Wind and The Wizard of Oz both premiered",
   "Ben-Hur became the most expensive silent film ever made",
   "Dracula and Frankenstein started Universal's monster craze",
   "Ben-Hur became the most expensive silent film ever made",
@@ -125,12 +118,18 @@
   "American movie attendance hit its postwar peak",
   "Rudolph Valentino became a sensation in The Sheik",
   "the Production Code began to be strictly enforced",
-  "Greta Garbo spoke her first lines on screen in Anna Christie"
+  "Greta Garbo spoke her first lines on screen in Anna Christie",
+  "Chaplin said farewell to the Little Tramp in Modern Times",
+  "The Adventures of Robin Hood dazzled audiences in Technicolor",
+  "Gone with the Wind and The Wizard of Oz both premiered",
+  "I Love Lucy debuted on CBS",
+  "Breakfast at Tiffany's premiered",
+  "Don Juan premiered with a synchronized score and sound effects",
+  "Mickey Mouse debuted in Steamboat Willie",
+  "Citizen Kane premiered",
+  "Grace Kelly starred in Rear Window and The Country Girl"
  ],
  "prompts": [
-  "Silent or talkie?",
-  "Which decade was the best?",
-  "Remember these faces?",
   "Ever been to a boardwalk?",
   "Which decade was the best?",
   "Best screen couple ever?",
@@ -147,11 +146,12 @@
   "Who did we miss?",
   "Which decade was the best?",
   "Which era would you visit?",
-  "Who did we miss?"
+  "Who did we miss?",
+  "Best year for movies?",
+  "Which decade was the best?",
+  "Remember these faces?"
  ],
  "themes": [
-  "nicknames",
-  "war",
   "golden",
   "silent",
   "couples",
@@ -179,7 +179,9 @@
   "talkies",
   "war",
   "beach",
-  "silent"
+  "silent",
+  "golden",
+  "fifties"
  ],
  "lf_themes": [
   "beach",

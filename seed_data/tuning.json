@@ -1,9 +1,9 @@
 {
- "updated": "2026-11-30",
- "n_measured": 162,
+ "updated": "2026-12-01",
+ "n_measured": 167,
  "median_first_days_views": {
-  "short": 948,
-  "long": 103
+  "short": 912,
+  "long": 100.5
  },
  "median_retention": {
   "short": 64.1,
@@ -11,17 +11,17 @@
  },
  "short_kind_weights": {
   "star": 0.176,
-  "theme": 0.314,
-  "timeline": 0.51
+  "theme": 0.32,
+  "timeline": 0.504
  },
  "short_theme_weights": {
-  "talkies": 0.072,
-  "silent": 0.139,
-  "golden": 0.187,
-  "war": 0.129,
+  "talkies": 0.073,
+  "silent": 0.138,
+  "golden": 0.188,
+  "war": 0.13,
   "fifties": 0.072,
-  "nicknames": 0.173,
-  "oscars": 0.083,
+  "nicknames": 0.171,
+  "oscars": 0.084,
   "couples": 0.072,
   "beach": 0.072
  },
@@ -29,19 +29,19 @@
  "thumb_poster_rate": 0.6,
  "followups": [],
  "report": [
-  "long:star                    n=22  score=+0.07",
-  "short:theme:golden           n=6   score=+0.07",
-  "short:theme:nicknames        n=2   score=+0.03",
-  "long:mixed                   n=15  score=-0.05",
-  "short:theme:silent           n=3   score=-0.07",
-  "short:theme:war              n=5   score=-0.10",
-  "short:timeline               n=75  score=-0.26",
-  "short:theme:oscars           n=5   score=-0.30",
-  "short:theme:talkies          n=6   score=-0.36",
-  "short:theme                  n=43  score=-0.48",
-  "short:theme:beach            n=6   score=-0.60",
-  "short:theme:couples          n=6   score=-0.64",
-  "short:theme:fifties          n=4   score=-0.69",
-  "short:star                   n=7   score=-0.74"
+  "short:theme:golden           n=6   score=+0.09",
+  "long:star                    n=23  score=+0.08",
+  "short:theme:nicknames        n=2   score=+0.05",
+  "long:mixed                   n=15  score=-0.02",
+  "short:theme:silent           n=3   score=-0.05",
+  "short:theme:war              n=5   score=-0.07",
+  "short:timeline               n=79  score=-0.24",
+  "short:theme:oscars           n=5   score=-0.27",
+  "short:theme:talkies          n=6   score=-0.33",
+  "short:theme                  n=43  score=-0.44",
+  "short:theme:beach            n=6   score=-0.58",
+  "short:theme:couples          n=6   score=-0.62",
+  "short:theme:fifties          n=4   score=-0.67",
+  "short:star                   n=7   score=-0.71"
  ]
 }
