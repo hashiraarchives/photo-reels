@@ -68,13 +68,6 @@
   "I can be smart when it's important, but most men don't like it."
  ],
  "events": [
-  "Ben-Hur became the most expensive silent film ever made",
-  "Dracula and Frankenstein started Universal's monster craze",
-  "Ben-Hur became the most expensive silent film ever made",
-  "Pickford, Chaplin, Fairbanks and Griffith founded United Artists",
-  "the Hollywoodland sign went up in the hills above Los Angeles",
-  "Citizen Kane premiered",
-  "Hitchcock's Vertigo premiered",
   "television's first Emmy Awards were presented",
   "The Jazz Singer brought spoken dialogue to the movies",
   "the Production Code began to be strictly enforced",
@@ -127,12 +120,16 @@
   "Don Juan premiered with a synchronized score and sound effects",
   "Mickey Mouse debuted in Steamboat Willie",
   "Citizen Kane premiered",
-  "Grace Kelly starred in Rear Window and The Country Girl"
+  "Grace Kelly starred in Rear Window and The Country Girl",
+  "the war ended and Hollywood's stars came home",
+  "American movie attendance hit its postwar peak",
+  "Grace Kelly starred in Rear Window and The Country Girl",
+  "Pickford, Chaplin, Fairbanks and Griffith founded United Artists",
+  "the Production Code began to be strictly enforced",
+  "Clara Bow became the 'It Girl' in It",
+  "The Jazz Singer brought spoken dialogue to the movies"
  ],
  "prompts": [
-  "Ever been to a boardwalk?",
-  "Which decade was the best?",
-  "Best screen couple ever?",
   "Remember these faces?",
   "Which decade was the best?",
   "Who did we miss?",
@@ -149,11 +146,12 @@
   "Who did we miss?",
   "Best year for movies?",
   "Which decade was the best?",
+  "Remember these faces?",
+  "Who did we miss?",
+  "Ever been to a boardwalk?",
   "Remember these faces?"
  ],
  "themes": [
-  "golden",
-  "silent",
   "couples",
   "oscars",
   "nicknames",
@@ -181,7 +179,9 @@
   "beach",
   "silent",
   "golden",
-  "fifties"
+  "fifties",
+  "nicknames",
+  "beach"
  ],
  "lf_themes": [
   "beach",
