@@ -65,20 +65,11 @@
   "Toto, I've a feeling we're not in Kansas anymore.",
   "I'm gonna make him an offer he can't refuse.",
   "The stuff that dreams are made of.",
-  "I can be smart when it's important, but most men don't like it."
+  "I can be smart when it's important, but most men don't like it.",
+  "Stella!",
+  "I want to be alone."
  ],
  "events": [
-  "television's first Emmy Awards were presented",
-  "The Jazz Singer brought spoken dialogue to the movies",
-  "the Production Code began to be strictly enforced",
-  "Grace Kelly married Prince Rainier and became Princess of Monaco",
-  "the first Academy Awards were presented in Hollywood",
-  "The Philadelphia Story paired Katharine Hepburn, Cary Grant and James Stewart",
-  "All About Eve and Sunset Boulevard both premiered",
-  "Rudolph Valentino became a sensation in The Sheik",
-  "Don Juan premiered with a synchronized score and sound effects",
-  "Chaplin said farewell to the Little Tramp in Modern Times",
-  "Greta Garbo spoke her first lines on screen in Anna Christie",
   "Betty Grable posed for the most famous pinup photo of the war",
   "Breakfast at Tiffany's premiered",
   "Mickey Mouse debuted in Steamboat Willie",
@@ -127,13 +118,20 @@
   "Pickford, Chaplin, Fairbanks and Griffith founded United Artists",
   "the Production Code began to be strictly enforced",
   "Clara Bow became the 'It Girl' in It",
-  "The Jazz Singer brought spoken dialogue to the movies"
+  "The Jazz Singer brought spoken dialogue to the movies",
+  "Greta Garbo spoke her first lines on screen in Anna Christie",
+  "CinemaScope debuted with The Robe",
+  "the war ended and Hollywood's stars came home",
+  "Ben-Hur became the most expensive silent film ever made",
+  "All About Eve and Sunset Boulevard both premiered",
+  "Citizen Kane premiered",
+  "Gone with the Wind and The Wizard of Oz both premiered",
+  "Hitchcock's Psycho shocked audiences",
+  "Becky Sharp became the first feature in three-strip Technicolor",
+  "I Love Lucy debuted on CBS",
+  "My Fair Lady premiered"
  ],
  "prompts": [
-  "Remember these faces?",
-  "Which decade was the best?",
-  "Who did we miss?",
-  "Remember these faces?",
   "Best year for movies?",
   "Which era would you visit?",
   "Remember these faces?",
@@ -149,11 +147,13 @@
   "Remember these faces?",
   "Who did we miss?",
   "Ever been to a boardwalk?",
-  "Remember these faces?"
+  "Remember these faces?",
+  "Who did we miss?",
+  "Who deserved more Oscars?",
+  "Which era would you visit?",
+  "Who did we miss?"
  ],
  "themes": [
-  "couples",
-  "oscars",
   "nicknames",
   "golden",
   "beach",
@@ -181,11 +181,13 @@
   "golden",
   "fifties",
   "nicknames",
-  "beach"
+  "beach",
+  "oscars",
+  "golden"
  ],
  "lf_themes": [
   "beach",
   "beach",
-  "beach"
+  "couples"
  ]
 }

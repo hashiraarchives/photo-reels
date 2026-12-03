@@ -13,6 +13,7 @@
 "31UPxaUBzwA": {"views": 1082, "retention": null, "src": "snapshot"},
 "4ZprWm8Nfy4": {"views": 40, "retention": null, "src": "snapshot"},
 "4bWoV56ac0k": {"views": 998, "retention": null, "src": "snapshot"},
+"4vCBQob8ydk": {"views": 141, "retention": null, "src": "snapshot"},
 "4z81Wc7xSI8": {"views": 14, "retention": null, "src": "snapshot"},
 "5Qyym8z-jco": {"views": 769, "retention": null, "src": "snapshot"},
 "5UOQtwu4GgE": {"views": 71, "retention": 4.2, "src": "analytics"},
@@ -45,6 +46,7 @@
 "DTsVQkjGvWw": {"views": 127, "retention": 52.1, "src": "analytics"},
 "EAGU3BPODAE": {"views": 149, "retention": 9.0, "src": "analytics"},
 "EGMBIVQQErQ": {"views": 1020, "retention": null, "src": "snapshot"},
+"EpBcG7xxV-M": {"views": 575, "retention": null, "src": "snapshot"},
 "F9NNHQ_7PEU": {"views": 946, "retention": null, "src": "snapshot"},
 "FMjO063jHuA": {"views": 511, "retention": null, "src": "snapshot"},
 "GDAceJPIW48": {"views": 40, "retention": 54.1, "src": "analytics"},
@@ -64,6 +66,7 @@
 "L0grRtaF2dk": {"views": 1056, "retention": 67.8, "src": "analytics"},
 "LMTlP5q2Mz8": {"views": 69, "retention": null, "src": "snapshot"},
 "LOC-mGu_tus": {"views": 993, "retention": null, "src": "snapshot"},
+"MUErT3IzAWM": {"views": 762, "retention": null, "src": "snapshot"},
 "Mcu32lbCxnM": {"views": 1009, "retention": null, "src": "snapshot"},
 "Mj8fL3zkHAI": {"views": 556, "retention": null, "src": "snapshot"},
 "MzACZb9XbRU": {"views": 67, "retention": 2.0, "src": "analytics"},
@@ -171,5 +174,6 @@
 "zMnfDkrgAIU": {"views": 229, "retention": null, "src": "snapshot"},
 "zRLAH9AlFuI": {"views": 88, "retention": null, "src": "snapshot"},
 "zZ7TUep8e2Y": {"views": 332, "retention": 66.7, "src": "analytics"},
+"zmPkcLwQ1ac": {"views": 132, "retention": null, "src": "snapshot"},
 "zojGo-WNwC8": {"views": 339, "retention": 61.5, "src": "analytics"}
 }
