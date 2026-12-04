@@ -259,6 +259,13 @@ def run_with_retry(upload: bool = True, privacy: str = None,
 
         if success:
             return True
+        try:
+            import youtube_uploader as _yu
+            if _yu.QUOTA_EXCEEDED:          # a re-render can't upload until tomorrow
+                logger.warning("Upload quota used up; not retrying")
+                return False
+        except Exception:
+            pass
 
         logger.warning(f"Attempt {attempt + 1}/{max_retries + 1} failed")
 
@@ -447,6 +454,8 @@ if __name__ == "__main__":
                         help='Run pipeline once and exit')
     parser.add_argument('--shorts', type=int, default=None, metavar='N',
                         help='Generate N vertical shorts and exit')
+    parser.add_argument('--longform-batch', type=int, default=None, metavar='N',
+                        help='Make N long-form videos for the next empty days (no shorts)')
     parser.add_argument('--daily', action='store_true',
                         help='Generate 2 videos, upload as private scheduled for 9 PM + 3 AM SGT')
     parser.add_argument('--no-upload', action='store_true',
@@ -506,6 +515,8 @@ if __name__ == "__main__":
         logger.info(f"Shorts complete: {ok}/{args.shorts}")
         sys.exit(0 if ok == args.shorts else 1)
 
+    if args.longform_batch:
+        args.daily = True
     if args.daily:
         # 2026-07 relaunch cadence: ONE video per day (both reference channels
         # post exactly 1/day; AAP's former 2/day near-identical uploads matched
@@ -567,7 +578,10 @@ if __name__ == "__main__":
                 last_day = json.load(f).get('last_pub_day')
         except Exception:
             last_day = None
-        if last_day == pub_day.isoformat() and os.environ.get('FORCE_DAILY') != '1':
+        batch = int(args.longform_batch or 0)
+        if batch:
+            n_shorts = 0          # a batch day spends the upload quota on long-form only
+        if not batch and last_day == pub_day.isoformat() and os.environ.get('FORCE_DAILY') != '1':
             logger.info(f"Publish day {pub_day} already has its batch; nothing to do.")
             sys.exit(0)
 
@@ -609,38 +623,71 @@ if __name__ == "__main__":
             else:
                 logger.warning(f"Short {i + 1} failed; continuing")
 
+        # LONG-FORM LEAD TIME (owner, 2026-12-04): keep long videos scheduled
+        # up to LONGFORM_LEAD_DAYS ahead, so the owner can review a week or two
+        # of them in Studio at once. Each run fills the NEAREST empty days;
+        # while the window has gaps it makes up to LONGFORM_CATCHUP_PER_RUN
+        # extra ones, stopping cleanly when YouTube's daily upload quota runs out.
+        import youtube_uploader as yu
+        lead = max(1, int(getattr(config, 'LONGFORM_LEAD_DAYS', 1)))
+        have = yu.scheduled_long_days()
+        free = [pub_day + timedelta(days=k) for k in range(lead)
+                if (pub_day + timedelta(days=k)).isoformat() not in have]
+        if batch:
+            targets = free[:batch]
+        elif n_long:
+            targets = free[:n_long + max(0, int(getattr(config, 'LONGFORM_CATCHUP_PER_RUN', 0)))]
+        else:
+            targets = []
+        need_long = 1 if (n_long and not batch and pub_day in targets) else 0
+        logger.info(f"Long-form: {lead - len(free)}/{lead} days ahead already scheduled; "
+                    f"making {len(targets)} now ({', '.join(d.isoformat() for d in targets) or 'none'})")
         ok_long = 0
-        for i in range(n_long):
-            pub = _slot(long_slot, extra_hours=24 * i)
-            logger.info(f"--- LONG-FORM {i + 1} of {n_long} "
-                        f"(publish {pub.strftime('%m-%d %H:%M')} SGT) ---")
-            if run_with_retry(
-                    upload=True, privacy='private', max_retries=2, retry_delay=300,
-                    schedule_time=pub.astimezone(timezone.utc).replace(tzinfo=None)):
-                ok_long += 1
+        made_tomorrow = False
+        for i, day in enumerate(targets):
+            if yu.QUOTA_EXCEEDED:
+                logger.info("Upload quota used up; the remaining days are filled tomorrow.")
+                break
+            h, m = (int(x) for x in long_slot.split(':'))
+            pub = datetime(day.year, day.month, day.day, h, m, tzinfo=pub_tz).astimezone(sgt)
+            logger.info(f"--- LONG-FORM {i + 1} of {len(targets)} "
+                        f"(publish {day} {long_slot} ET) ---")
+            when = pub.astimezone(timezone.utc).replace(tzinfo=None)
+            # Only the video due tomorrow is worth a retry; a later day can wait.
+            if day == pub_day:
+                ok = run_with_retry(upload=True, privacy='private', max_retries=2,
+                                    retry_delay=300, schedule_time=when)
             else:
-                logger.warning(f"Long-form {i + 1} failed; continuing")
+                ok = run_pipeline(upload=True, privacy='private', schedule_time=when)
+            if ok:
+                ok_long += 1
+                made_tomorrow = made_tomorrow or day == pub_day
+            else:
+                logger.warning(f"Long-form for {day} failed; continuing")
 
         # Fill a few EMPTY star playlists with past videos (capped: 50 quota
         # units per add, and the uploads above need most of the day's 10,000).
-        if ok_short or ok_long:
+        if (ok_short or ok_long) and not yu.QUOTA_EXCEEDED:
             try:
                 from youtube_uploader import backfill_star_playlists
                 backfill_star_playlists(budget=int(getattr(config, 'PLAYLIST_BACKFILL_PER_RUN', 0)))
             except Exception as e:
                 logger.warning(f"Playlist backfill skipped: {e}")
 
-        if ok_short or ok_long:
+        if (ok_short or ok_long) and not batch:
             with open(ledger_path, 'w', encoding='utf-8') as f:
                 json.dump({'last_pub_day': pub_day.isoformat(),
                            'shorts': ok_short, 'longform': ok_long}, f)
 
         logger.info(f"Daily run complete: {ok_short}/{n_shorts} shorts, "
-                    f"{ok_long}/{n_long} long-form")
+                    f"{ok_long}/{len(targets)} long-form")
         # Fail the job on ANY miss. Exiting 0 when one video succeeded is how
         # five weeks of "0/3 shorts" stayed a green check. A red run makes
         # GitHub email the owner; pool state is still persisted (if: always()).
-        sys.exit(0 if (ok_short == n_shorts and ok_long == n_long) else 1)
+        # Catch-up videos stopped by the quota are not failures; tomorrow's
+        # video (when it was due) and every short are.
+        long_ok = (made_tomorrow or not need_long) if not batch else ok_long > 0
+        sys.exit(0 if (ok_short == n_shorts and long_ok) else 1)
 
     elif args.once:
         # Run once and exit (with retry)

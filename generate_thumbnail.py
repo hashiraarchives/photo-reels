@@ -651,8 +651,46 @@ def poster_text(metadata: Dict, title: str):
     if imgs and sum(1 for i in imgs if i.get('everyday')) >= 0.15 * len(imgs):
         return 'ICONS & EVERYDAY LIFE', sub
     seed = sum(map(ord, title or ''))
-    return ['GOLDEN ERA ICONS', 'HOLLYWOOD GLAMOUR', 'RARE ARCHIVE PHOTOS',
-            'TIMELESS ELEGANCE'][seed % 4], sub
+    # nostalgic, golden-age wording (owner, 2026-12-04); recent ones are skipped
+    pool = ['GOLDEN ERA ICONS', 'HOLLYWOOD GLAMOUR', 'TIMELESS ELEGANCE', 'THE GOLDEN AGE',
+            'SILVER SCREEN LEGENDS', 'VINTAGE BEAUTIES', 'OLD HOLLYWOOD MAGIC',
+            'GLAMOUR OF YESTERYEAR', 'STARS OF THE PAST', 'LEGENDS OF THE SCREEN']
+    return pool[seed % len(pool)], sub
+
+
+# Poster colour schemes, matched to the photo so the lettering looks designed
+# for it: (headline, second line, outline, ribbon, ribbon text).
+_PALETTES = {
+    'mono':  ((242, 193, 78), (250, 236, 200), (20, 10, 2), (140, 22, 26), (255, 246, 228)),
+    'warm':  ((250, 222, 160), (255, 244, 222), (38, 14, 6), (110, 18, 34), (255, 240, 220)),
+    'cool':  ((236, 214, 160), (246, 240, 226), (10, 16, 32), (22, 44, 86), (240, 232, 210)),
+    'rose':  ((244, 200, 176), (255, 240, 232), (40, 12, 20), (128, 34, 64), (255, 238, 230)),
+}
+
+
+def _palette_for(img: Image.Image):
+    """Pick a scheme from the photo's own colour: black-and-white gets classic
+    gold and deep red; warm photos cream and burgundy; cool photos champagne
+    and navy; pink/rose tones rose gold and plum."""
+    w, h = img.size
+    small = img.convert('RGB').crop((0, 0, w, int(h * 0.6))).resize((64, 22))   # above the ribbon
+    hsv = small.convert('HSV')
+    px = list(hsv.getdata())
+    sat = sum(p[1] for p in px) / len(px)
+    if sat < 28:
+        return _PALETTES['mono']
+    colored = [p for p in px if p[1] > 40 and p[2] > 40]
+    if not colored:
+        return _PALETTES['mono']
+    hues = [p[0] * 360 / 255 for p in colored]
+    rose = sum(1 for h in hues if h >= 300 or h < 12) / len(hues)
+    warm = sum(1 for h in hues if 12 <= h < 70) / len(hues)
+    cool = sum(1 for h in hues if 150 <= h < 260) / len(hues)
+    if cool > max(warm, rose):
+        return _PALETTES['cool']
+    if rose > warm:
+        return _PALETTES['rose']
+    return _PALETTES['warm']
 
 
 def add_poster_text(path: str, headline: str, sub: str = '') -> None:
@@ -693,16 +731,16 @@ def add_poster_text(path: str, headline: str, sub: str = '') -> None:
         rd.line([(0, y), (W, y)], fill=(12, 8, 4, a))
     img = Image.alpha_composite(img.convert('RGBA'), rib).convert('RGB')
     d = ImageDraw.Draw(img)
-    gold, cream = (242, 193, 78), (250, 236, 200)
+    gold, cream, edge, ribbon, ribbon_text = _palette_for(img)
     for i, ln in enumerate(lines):
         tw = d.textlength(ln, font=f)
         d.text(((W - tw) / 2, y0 + i * lh), ln, font=f, fill=gold if i == 0 else cream,
-               stroke_width=max(4, size // 14), stroke_fill=(20, 10, 2))
+               stroke_width=max(4, size // 14), stroke_fill=edge)
     if sub:
         tw = d.textlength(sub, font=sub_f)
         bx0, by0 = (W - tw) / 2 - 22, y0 + lh * len(lines) + 6
-        d.rectangle([bx0, by0, bx0 + tw + 44, by0 + 50], fill=(150, 24, 24))
-        d.text(((W - tw) / 2, by0 + 3), sub, font=sub_f, fill=(255, 246, 228))
+        d.rectangle([bx0, by0, bx0 + tw + 44, by0 + 50], fill=ribbon)
+        d.text(((W - tw) / 2, by0 + 3), sub, font=sub_f, fill=ribbon_text)
     img.save(path, 'JPEG', quality=95)
 
 

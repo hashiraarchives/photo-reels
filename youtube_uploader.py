@@ -1089,6 +1089,10 @@ def upload_video(
         return video_id
 
     except HttpError as e:
+        global QUOTA_EXCEEDED
+        if any(k in str(e) for k in ('quotaExceeded', 'uploadLimitExceeded', 'dailyLimitExceeded')):
+            QUOTA_EXCEEDED = True
+            print("YouTube upload quota for today is used up; further uploads wait for tomorrow.")
         print(f"YouTube API error: {e}")
         return None
     except Exception as e:
@@ -1199,6 +1203,28 @@ def add_to_playlist(youtube, video_id: str, playlist_id: str, retries: int = 4) 
 # daily snapshot lets formats be compared at the same age (day 3, day 7).
 # ---------------------------------------------------------------------------
 UPLOAD_LOG = os.path.join(config.DATA_FOLDER, 'upload_log.jsonl')
+
+
+QUOTA_EXCEEDED = False   # set on a quota error; the scheduler stops uploading
+
+
+def scheduled_long_days() -> set:
+    """Publish dates (YYYY-MM-DD) that already have a long-form video, from
+    the upload log. 17:00 Eastern is 21:00/22:00 UTC, so the UTC date is the
+    Eastern date."""
+    days = set()
+    try:
+        with open(UPLOAD_LOG, encoding='utf-8') as f:
+            for line in f:
+                try:
+                    rec = json.loads(line)
+                except ValueError:
+                    continue
+                if rec.get('kind') == 'long' and rec.get('publish_at'):
+                    days.add(rec['publish_at'][:10])
+    except FileNotFoundError:
+        pass
+    return days
 
 
 def log_upload(video_id: str, title: str, schedule_time, is_short: bool,

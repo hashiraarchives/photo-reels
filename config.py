@@ -135,6 +135,9 @@ IMAGES_PER_VIDEO = 60      # 2026-11: ~40 min SLOW format (owner). Length comes 
 LONGFORM_TARGET_MINUTES = 25         # was 40 (2026-11-02..16): first-3-day views fell to a
                                      # median 90 from 132 at 14 min; 25 keeps the slow, lingering
                                      # close with a third fewer photos to find each day
+LONGFORM_LEAD_DAYS = 14             # keep long-form scheduled this many days ahead (owner, 2026-12-04)
+LONGFORM_CATCHUP_PER_RUN = 3        # extra long videos per daily run while that window has gaps
+LONGFORM_COLD_OPEN = 6              # strongest photos first, 8s each (FAST_OPENING_*)
 LONGFORM_EVERYDAY_SHARE = 0.25      # share of a long video from everyday mid-century America
 LONGFORM_CURATED_REUSE_DAYS = 12     # curated star pool recycles faster than IMG_REUSE_DAYS
 LONGFORM_MAX_PRE1930_SHARE = 0.15    # at most this share of a long video from before 1930
@@ -276,8 +279,8 @@ ENABLE_CHAPTERS = True            # build per-video chapters/timestamps (was gen
 # narration). Owner's Phase B = keep ~45 photos, retune TIMING + INTRO (+ 65+ caption
 # legibility + music polish), A/B'd against the current style. Ken Burns stays OFF
 # (AAP's own data: zoom dropped avg view 3.0min -> 1.21min).
-FAST_OPENING_CLIPS = 3            # first N images play shorter for early momentum (promoted from a local)
-FAST_OPENING_DURATION = 10       # seconds for those opening clips (control default; was a local)
+FAST_OPENING_CLIPS = 6            # first N images play shorter for early momentum (promoted from a local)
+FAST_OPENING_DURATION = 8        # seconds for those opening clips (control default; was a local)
 XFADE_DUR = 0.5                  # crossfade seconds (double-coupled to total_duration + chapter timeline)
 INTRO_DURATION_OVERRIDE = 4      # seconds of the branded intro.mp4 (None = all 16s); 2026-10: first photo at ~4s
 # Caption STYLE (now the channel standard: succinct text, large, pristine white

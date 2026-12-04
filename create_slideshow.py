@@ -1602,18 +1602,29 @@ def _order_chronologically(clips: List[Dict], focus: str) -> List[Dict]:
 
     # The opening frame decides whether anyone stays: a named, solo leading
     # lady in a portrait-shaped photo -- the focus star on a star episode.
+    # COLD OPEN (2026-12-04, from the first real retention data): 40-60% of
+    # viewers left within 48 seconds while videos opened on one photo, a
+    # chapter card and then the OLDEST (1910s-20s) faces. Now the first
+    # LONGFORM_COLD_OPEN photos are the video's strongest -- named solo
+    # leading ladies, the 1935-65 faces this 55+ audience grew up with, the
+    # focus star on a star day -- before the chronological story begins.
     def open_score(c):
         lady = bool(c['_name']) and sd.star_gender(c['_name']) == 'f'
         solo = not re.search(r'\b(and|with)\b|&', (c.get('filename') or ''))
-        return (c['_star'], lady and solo, solo, bool(c.get('portrait')), len(c.get('caption') or ''))
-    opener = max(clips, key=open_score)
-    star = sorted((c for c in clips if c['_star'] and c is not opener), key=key)
-    rest = sorted((c for c in clips if not c['_star'] and c is not opener), key=key)
-    opener['_open'] = True
-    print(f"  Chronological order: opener {(opener.get('filename') or '?')[:50]}, "
-          f"{len(star)} star photos, {len(rest)} others "
+        prime = bool(c.get('_ay')) and 1935 <= c['_ay'] <= 1965
+        return (c['_star'], lady and solo, prime, solo, bool(c.get('portrait')),
+                len(c.get('caption') or ''))
+    n_open = max(1, min(int(getattr(config, 'LONGFORM_COLD_OPEN', 1)), len(clips) // 4 or 1))
+    openers = sorted(clips, key=open_score, reverse=True)[:n_open]
+    ids = {id(c) for c in openers}
+    star = sorted((c for c in clips if c['_star'] and id(c) not in ids), key=key)
+    rest = sorted((c for c in clips if not c['_star'] and id(c) not in ids), key=key)
+    for c in openers:
+        c['_open'] = True
+    print(f"  Cold open: {len(openers)} photos ({', '.join((c.get('_name') or '?') for c in openers)}), "
+          f"then {len(star)} star photos, {len(rest)} others "
           f"({sum(1 for c in clips if c['_year'])} dated)")
-    return [opener] + star + rest
+    return openers + star + rest
 
 
 def _build_sequence(clips: List[Dict], focus: str, theme_key: str = '') -> List[Tuple[str, Dict]]:
