@@ -67,21 +67,11 @@
   "The stuff that dreams are made of.",
   "I can be smart when it's important, but most men don't like it.",
   "Stella!",
-  "I want to be alone."
+  "I want to be alone.",
+  "Real diamonds! They must be worth their weight in gold!",
+  "Maggie the Cat is alive! I'm alive!"
  ],
  "events": [
-  "Betty Grable posed for the most famous pinup photo of the war",
-  "Breakfast at Tiffany's premiered",
-  "Mickey Mouse debuted in Steamboat Willie",
-  "American movie attendance hit its postwar peak",
-  "Grace Kelly starred in Rear Window and The Country Girl",
-  "Becky Sharp became the first feature in three-strip Technicolor",
-  "Disney's Snow White became America's first full-length animated feature",
-  "The Adventures of Robin Hood dazzled audiences in Technicolor",
-  "CinemaScope debuted with The Robe",
-  "Breakfast at Tiffany's premiered",
-  "Grace Kelly starred in Rear Window and The Country Girl",
-  "Going My Way and Double Indemnity filled theaters",
   "Disneyland opened in Anaheim, California",
   "Hitchcock's Psycho shocked audiences",
   "Clara Bow became the 'It Girl' in It",
@@ -129,13 +119,21 @@
   "Hitchcock's Psycho shocked audiences",
   "Becky Sharp became the first feature in three-strip Technicolor",
   "I Love Lucy debuted on CBS",
-  "My Fair Lady premiered"
+  "My Fair Lady premiered",
+  "Breakfast at Tiffany's premiered",
+  "The Jazz Singer brought spoken dialogue to the movies",
+  "Grace Kelly starred in Rear Window and The Country Girl",
+  "All About Eve and Sunset Boulevard both premiered",
+  "Grace Kelly starred in Rear Window and The Country Girl",
+  "Singin' in the Rain premiered",
+  "the Paramount ruling began breaking up the studios' theater chains",
+  "Cleopatra opened, the most expensive film made up to that time",
+  "The Jazz Singer brought spoken dialogue to the movies",
+  "Clara Bow became the 'It Girl' in It",
+  "The Jazz Singer brought spoken dialogue to the movies",
+  "Mickey Mouse debuted in Steamboat Willie"
  ],
  "prompts": [
-  "Best year for movies?",
-  "Which era would you visit?",
-  "Remember these faces?",
-  "Who did we miss?",
   "Who did Dad have a pinup of?",
   "Which era would you visit?",
   "Who did we miss?",
@@ -151,11 +149,13 @@
   "Who did we miss?",
   "Who deserved more Oscars?",
   "Which era would you visit?",
-  "Who did we miss?"
+  "Who did we miss?",
+  "Remember these faces?",
+  "Drive-in or movie palace?",
+  "Who did we miss?",
+  "Silent or talkie?"
  ],
  "themes": [
-  "nicknames",
-  "golden",
   "beach",
   "talkies",
   "war",
@@ -183,7 +183,9 @@
   "nicknames",
   "beach",
   "oscars",
-  "golden"
+  "golden",
+  "fifties",
+  "talkies"
  ],
  "lf_themes": [
   "beach",
