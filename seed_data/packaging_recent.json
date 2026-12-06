@@ -72,15 +72,6 @@
   "Maggie the Cat is alive! I'm alive!"
  ],
  "events": [
-  "Disneyland opened in Anaheim, California",
-  "Hitchcock's Psycho shocked audiences",
-  "Clara Bow became the 'It Girl' in It",
-  "the Production Code began to be strictly enforced",
-  "Dr. No introduced James Bond to movie audiences",
-  "Citizen Kane premiered",
-  "Betty Grable posed for the most famous pinup photo of the war",
-  "the war ended and Hollywood's stars came home",
-  "Rudolph Valentino became a sensation in The Sheik",
   "the first Academy Awards were presented in Hollywood",
   "Don Juan premiered with a synchronized score and sound effects",
   "The Jazz Singer brought spoken dialogue to the movies",
@@ -131,12 +122,18 @@
   "The Jazz Singer brought spoken dialogue to the movies",
   "Clara Bow became the 'It Girl' in It",
   "The Jazz Singer brought spoken dialogue to the movies",
-  "Mickey Mouse debuted in Steamboat Willie"
+  "Mickey Mouse debuted in Steamboat Willie",
+  "Citizen Kane premiered",
+  "Casablanca premiered and the Hollywood Canteen opened its doors",
+  "Betty Grable posed for the most famous pinup photo of the war",
+  "The Jazz Singer brought spoken dialogue to the movies",
+  "Pickford, Chaplin, Fairbanks and Griffith founded United Artists",
+  "Rudolph Valentino became a sensation in The Sheik",
+  "Greta Garbo spoke her first lines on screen in Anna Christie",
+  "the war ended and Hollywood's stars came home",
+  "My Fair Lady premiered"
  ],
  "prompts": [
-  "Who did Dad have a pinup of?",
-  "Which era would you visit?",
-  "Who did we miss?",
   "Which decade was the best?",
   "Which era would you visit?",
   "Who did we miss?",
@@ -153,10 +150,12 @@
   "Remember these faces?",
   "Drive-in or movie palace?",
   "Who did we miss?",
-  "Silent or talkie?"
+  "Silent or talkie?",
+  "Who did Dad have a pinup of?",
+  "Remember these faces?",
+  "Which decade was the best?"
  ],
  "themes": [
-  "beach",
   "talkies",
   "war",
   "nicknames",
@@ -185,7 +184,8 @@
   "oscars",
   "golden",
   "fifties",
-  "talkies"
+  "talkies",
+  "war"
  ],
  "lf_themes": [
   "beach",
