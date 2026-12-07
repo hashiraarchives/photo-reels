@@ -72,12 +72,6 @@
   "Maggie the Cat is alive! I'm alive!"
  ],
  "events": [
-  "the first Academy Awards were presented in Hollywood",
-  "Don Juan premiered with a synchronized score and sound effects",
-  "The Jazz Singer brought spoken dialogue to the movies",
-  "Ben-Hur became the most expensive silent film ever made",
-  "Dracula and Frankenstein started Universal's monster craze",
-  "Disney's Snow White became America's first full-length animated feature",
   "The Jazz Singer brought spoken dialogue to the movies",
   "Hitchcock's Psycho shocked audiences",
   "American movie attendance hit its postwar peak",
@@ -131,11 +125,15 @@
   "Rudolph Valentino became a sensation in The Sheik",
   "Greta Garbo spoke her first lines on screen in Anna Christie",
   "the war ended and Hollywood's stars came home",
-  "My Fair Lady premiered"
+  "My Fair Lady premiered",
+  "Dracula and Frankenstein started Universal's monster craze",
+  "Ben-Hur became the most expensive silent film ever made",
+  "Don Juan premiered with a synchronized score and sound effects",
+  "the first Academy Awards were presented in Hollywood",
+  "Miracle on 34th Street premiered",
+  "Dr. No introduced James Bond to movie audiences"
  ],
  "prompts": [
-  "Which decade was the best?",
-  "Which era would you visit?",
   "Who did we miss?",
   "Best year for movies?",
   "Which decade was the best?",
@@ -153,11 +151,11 @@
   "Silent or talkie?",
   "Who did Dad have a pinup of?",
   "Remember these faces?",
-  "Which decade was the best?"
+  "Which decade was the best?",
+  "Which era would you visit?",
+  "Who did we miss?"
  ],
  "themes": [
-  "talkies",
-  "war",
   "nicknames",
   "golden",
   "oscars",
@@ -185,7 +183,9 @@
   "golden",
   "fifties",
   "talkies",
-  "war"
+  "war",
+  "beach",
+  "silent"
  ],
  "lf_themes": [
   "beach",
