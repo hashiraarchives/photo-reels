@@ -69,21 +69,10 @@
   "Stella!",
   "I want to be alone.",
   "Real diamonds! They must be worth their weight in gold!",
-  "Maggie the Cat is alive! I'm alive!"
+  "Maggie the Cat is alive! I'm alive!",
+  "You know how to whistle, don't you, Steve? You just put your lips together and blow."
  ],
  "events": [
-  "The Jazz Singer brought spoken dialogue to the movies",
-  "Hitchcock's Psycho shocked audiences",
-  "American movie attendance hit its postwar peak",
-  "Rudolph Valentino became a sensation in The Sheik",
-  "the Production Code began to be strictly enforced",
-  "Greta Garbo spoke her first lines on screen in Anna Christie",
-  "Chaplin said farewell to the Little Tramp in Modern Times",
-  "The Adventures of Robin Hood dazzled audiences in Technicolor",
-  "Gone with the Wind and The Wizard of Oz both premiered",
-  "I Love Lucy debuted on CBS",
-  "Breakfast at Tiffany's premiered",
-  "Don Juan premiered with a synchronized score and sound effects",
   "Mickey Mouse debuted in Steamboat Willie",
   "Citizen Kane premiered",
   "Grace Kelly starred in Rear Window and The Country Girl",
@@ -131,13 +120,21 @@
   "Don Juan premiered with a synchronized score and sound effects",
   "the first Academy Awards were presented in Hollywood",
   "Miracle on 34th Street premiered",
-  "Dr. No introduced James Bond to movie audiences"
+  "Dr. No introduced James Bond to movie audiences",
+  "King Kong climbed the Empire State Building",
+  "It's a Wonderful Life premiered",
+  "CinemaScope debuted with The Robe",
+  "The Philadelphia Story paired Katharine Hepburn, Cary Grant and James Stewart",
+  "Miracle on 34th Street premiered",
+  "CinemaScope debuted with The Robe",
+  "Grace Kelly starred in Rear Window and The Country Girl",
+  "All About Eve and Sunset Boulevard both premiered",
+  "Singin' in the Rain premiered",
+  "Casablanca premiered and the Hollywood Canteen opened its doors",
+  "The Sound of Music became a box-office phenomenon",
+  "It's a Wonderful Life premiered"
  ],
  "prompts": [
-  "Who did we miss?",
-  "Best year for movies?",
-  "Which decade was the best?",
-  "Remember these faces?",
   "Who did we miss?",
   "Ever been to a boardwalk?",
   "Remember these faces?",
@@ -153,11 +150,13 @@
   "Remember these faces?",
   "Which decade was the best?",
   "Which era would you visit?",
-  "Who did we miss?"
+  "Who did we miss?",
+  "Which decade was the best?",
+  "Who deserved more Oscars?",
+  "Drive-in or movie palace?",
+  "Which era would you visit?"
  ],
  "themes": [
-  "nicknames",
-  "golden",
   "oscars",
   "fifties",
   "talkies",
@@ -185,7 +184,9 @@
   "talkies",
   "war",
   "beach",
-  "silent"
+  "silent",
+  "oscars",
+  "fifties"
  ],
  "lf_themes": [
   "beach",
