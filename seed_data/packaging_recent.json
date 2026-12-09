@@ -73,18 +73,6 @@
   "You know how to whistle, don't you, Steve? You just put your lips together and blow."
  ],
  "events": [
-  "Mickey Mouse debuted in Steamboat Willie",
-  "Citizen Kane premiered",
-  "Grace Kelly starred in Rear Window and The Country Girl",
-  "the war ended and Hollywood's stars came home",
-  "American movie attendance hit its postwar peak",
-  "Grace Kelly starred in Rear Window and The Country Girl",
-  "Pickford, Chaplin, Fairbanks and Griffith founded United Artists",
-  "the Production Code began to be strictly enforced",
-  "Clara Bow became the 'It Girl' in It",
-  "The Jazz Singer brought spoken dialogue to the movies",
-  "Greta Garbo spoke her first lines on screen in Anna Christie",
-  "CinemaScope debuted with The Robe",
   "the war ended and Hollywood's stars came home",
   "Ben-Hur became the most expensive silent film ever made",
   "All About Eve and Sunset Boulevard both premiered",
@@ -132,13 +120,21 @@
   "Singin' in the Rain premiered",
   "Casablanca premiered and the Hollywood Canteen opened its doors",
   "The Sound of Music became a box-office phenomenon",
-  "It's a Wonderful Life premiered"
+  "It's a Wonderful Life premiered",
+  "Betty Grable posed for the most famous pinup photo of the war",
+  "television's first Emmy Awards were presented",
+  "the rating system replaced the Production Code",
+  "Greta Garbo spoke her first lines on screen in Anna Christie",
+  "All About Eve and Sunset Boulevard both premiered",
+  "the Hollywoodland sign went up in the hills above Los Angeles",
+  "Rudolph Valentino became a sensation in The Sheik",
+  "Chaplin said farewell to the Little Tramp in Modern Times",
+  "It's a Wonderful Life premiered",
+  "Clara Bow became the 'It Girl' in It",
+  "The Jazz Singer brought spoken dialogue to the movies",
+  "Mickey Mouse debuted in Steamboat Willie"
  ],
  "prompts": [
-  "Who did we miss?",
-  "Ever been to a boardwalk?",
-  "Remember these faces?",
-  "Who did we miss?",
   "Who deserved more Oscars?",
   "Which era would you visit?",
   "Who did we miss?",
@@ -154,11 +150,13 @@
   "Which decade was the best?",
   "Who deserved more Oscars?",
   "Drive-in or movie palace?",
-  "Which era would you visit?"
+  "Which era would you visit?",
+  "Who did we miss?",
+  "Which nickname fits best?",
+  "Remember these faces?",
+  "Silent or talkie?"
  ],
  "themes": [
-  "oscars",
-  "fifties",
   "talkies",
   "silent",
   "couples",
@@ -186,7 +184,9 @@
   "beach",
   "silent",
   "oscars",
-  "fifties"
+  "fifties",
+  "nicknames",
+  "talkies"
  ],
  "lf_themes": [
   "beach",
