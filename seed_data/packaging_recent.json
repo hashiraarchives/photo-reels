@@ -73,18 +73,6 @@
   "You know how to whistle, don't you, Steve? You just put your lips together and blow."
  ],
  "events": [
-  "the war ended and Hollywood's stars came home",
-  "Ben-Hur became the most expensive silent film ever made",
-  "All About Eve and Sunset Boulevard both premiered",
-  "Citizen Kane premiered",
-  "Gone with the Wind and The Wizard of Oz both premiered",
-  "Hitchcock's Psycho shocked audiences",
-  "Becky Sharp became the first feature in three-strip Technicolor",
-  "I Love Lucy debuted on CBS",
-  "My Fair Lady premiered",
-  "Breakfast at Tiffany's premiered",
-  "The Jazz Singer brought spoken dialogue to the movies",
-  "Grace Kelly starred in Rear Window and The Country Girl",
   "All About Eve and Sunset Boulevard both premiered",
   "Grace Kelly starred in Rear Window and The Country Girl",
   "Singin' in the Rain premiered",
@@ -132,13 +120,21 @@
   "It's a Wonderful Life premiered",
   "Clara Bow became the 'It Girl' in It",
   "The Jazz Singer brought spoken dialogue to the movies",
-  "Mickey Mouse debuted in Steamboat Willie"
+  "Mickey Mouse debuted in Steamboat Willie",
+  "Ben-Hur became the most expensive silent film ever made",
+  "the Production Code began to be strictly enforced",
+  "Citizen Kane premiered",
+  "Dracula and Frankenstein started Universal's monster craze",
+  "Gone with the Wind and The Wizard of Oz both premiered",
+  "Breakfast at Tiffany's premiered",
+  "Casablanca premiered and the Hollywood Canteen opened its doors",
+  "Betty Grable posed for the most famous pinup photo of the war",
+  "Going My Way and Double Indemnity filled theaters",
+  "I Love Lucy debuted on CBS",
+  "Grace Kelly starred in Rear Window and The Country Girl",
+  "Elvis Presley starred in Jailhouse Rock"
  ],
  "prompts": [
-  "Who deserved more Oscars?",
-  "Which era would you visit?",
-  "Who did we miss?",
-  "Remember these faces?",
   "Drive-in or movie palace?",
   "Who did we miss?",
   "Silent or talkie?",
@@ -154,13 +150,13 @@
   "Who did we miss?",
   "Which nickname fits best?",
   "Remember these faces?",
-  "Silent or talkie?"
+  "Silent or talkie?",
+  "Best screen couple ever?",
+  "Who deserved more Oscars?",
+  "Who did Dad have a pinup of?",
+  "Drive-in or movie palace?"
  ],
  "themes": [
-  "talkies",
-  "silent",
-  "couples",
-  "golden",
   "war",
   "fifties",
   "talkies",
@@ -186,7 +182,11 @@
   "oscars",
   "fifties",
   "nicknames",
-  "talkies"
+  "talkies",
+  "couples",
+  "oscars",
+  "war",
+  "fifties"
  ],
  "lf_themes": [
   "beach",
