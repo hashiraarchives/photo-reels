@@ -70,21 +70,10 @@
   "I want to be alone.",
   "Real diamonds! They must be worth their weight in gold!",
   "Maggie the Cat is alive! I'm alive!",
-  "You know how to whistle, don't you, Steve? You just put your lips together and blow."
+  "You know how to whistle, don't you, Steve? You just put your lips together and blow.",
+  "Would you be shocked if I put on something more comfortable?"
  ],
  "events": [
-  "All About Eve and Sunset Boulevard both premiered",
-  "Grace Kelly starred in Rear Window and The Country Girl",
-  "Singin' in the Rain premiered",
-  "the Paramount ruling began breaking up the studios' theater chains",
-  "Cleopatra opened, the most expensive film made up to that time",
-  "The Jazz Singer brought spoken dialogue to the movies",
-  "Clara Bow became the 'It Girl' in It",
-  "The Jazz Singer brought spoken dialogue to the movies",
-  "Mickey Mouse debuted in Steamboat Willie",
-  "Citizen Kane premiered",
-  "Casablanca premiered and the Hollywood Canteen opened its doors",
-  "Betty Grable posed for the most famous pinup photo of the war",
   "The Jazz Singer brought spoken dialogue to the movies",
   "Pickford, Chaplin, Fairbanks and Griffith founded United Artists",
   "Rudolph Valentino became a sensation in The Sheik",
@@ -132,13 +121,21 @@
   "Going My Way and Double Indemnity filled theaters",
   "I Love Lucy debuted on CBS",
   "Grace Kelly starred in Rear Window and The Country Girl",
-  "Elvis Presley starred in Jailhouse Rock"
+  "Elvis Presley starred in Jailhouse Rock",
+  "Rudolph Valentino became a sensation in The Sheik",
+  "Becky Sharp became the first feature in three-strip Technicolor",
+  "Breakfast at Tiffany's premiered",
+  "Pickford, Chaplin, Fairbanks and Griffith founded United Artists",
+  "television's first Emmy Awards were presented",
+  "Dracula and Frankenstein started Universal's monster craze",
+  "the Hollywoodland sign went up in the hills above Los Angeles",
+  "Miracle on 34th Street premiered",
+  "Greta Garbo spoke her first lines on screen in Anna Christie",
+  "the Production Code began to be strictly enforced",
+  "the Hollywoodland sign went up in the hills above Los Angeles",
+  "I Love Lucy debuted on CBS"
  ],
  "prompts": [
-  "Drive-in or movie palace?",
-  "Who did we miss?",
-  "Silent or talkie?",
-  "Who did Dad have a pinup of?",
   "Remember these faces?",
   "Which decade was the best?",
   "Which era would you visit?",
@@ -154,7 +151,11 @@
   "Best screen couple ever?",
   "Who deserved more Oscars?",
   "Who did Dad have a pinup of?",
-  "Drive-in or movie palace?"
+  "Drive-in or movie palace?",
+  "Who did we miss?",
+  "Which decade was the best?",
+  "Which era would you visit?",
+  "Who did we miss?"
  ],
  "themes": [
   "war",
