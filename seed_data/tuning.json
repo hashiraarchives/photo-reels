@@ -1,38 +1,38 @@
 {
- "updated": "2026-12-11",
- "n_measured": 174,
+ "updated": "2026-12-12",
+ "n_measured": 171,
  "median_first_days_views": {
-  "short": 993.0,
+  "short": 993,
   "long": 111.5
  },
  "median_retention": {
-  "short": 66.0,
-  "long": 9.0
+  "short": null,
+  "long": null
  },
  "short_kind_weights": {
   "star": 0.079,
-  "theme": 0.392,
-  "timeline": 0.529
+  "theme": 0.387,
+  "timeline": 0.533
  },
  "short_theme_weights": {
-  "talkies": 0.082,
-  "silent": 0.122,
-  "golden": 0.155,
-  "war": 0.16,
-  "fifties": 0.075,
-  "nicknames": 0.153,
+  "talkies": 0.09,
+  "silent": 0.121,
+  "golden": 0.154,
+  "war": 0.158,
+  "fifties": 0.074,
+  "nicknames": 0.152,
   "oscars": 0.103,
-  "couples": 0.075,
-  "beach": 0.075
+  "couples": 0.074,
+  "beach": 0.074
  },
- "long_theme_rate": 0.33,
- "thumb_poster_rate": 0.6,
+ "long_theme_rate": 0.32,
+ "thumb_poster_rate": 0.64,
  "followups": [],
  "report": [
-  "long:star                    n=28  score=+0.06",
+  "long:thumb:poster            n=5   score=+0.09",
+  "long:star                    n=28  score=+0.07",
   "short:theme:war              n=6   score=+0.03",
   "long:thumb:plain             n=4   score=+0.03",
-  "long:thumb:poster            n=4   score=+0.02",
   "short:theme:golden           n=7   score=+0.02",
   "short:theme:nicknames        n=2   score=+0.01",
   "long:theme:beach             n=2   score=-0.05",
@@ -40,12 +40,12 @@
   "long:theme:couples           n=1   score=-0.09",
   "long:mixed                   n=9   score=-0.11",
   "short:theme:oscars           n=4   score=-0.16",
-  "short:timeline               n=83  score=-0.18",
-  "short:theme:talkies          n=6   score=-0.26",
-  "short:theme                  n=42  score=-0.32",
+  "short:timeline               n=82  score=-0.18",
+  "short:theme:talkies          n=5   score=-0.22",
+  "short:theme                  n=40  score=-0.32",
   "short:theme:beach            n=5   score=-0.34",
   "short:theme:fifties          n=4   score=-0.47",
-  "short:theme:couples          n=5   score=-0.60",
+  "short:theme:couples          n=4   score=-0.71",
   "short:star                   n=9   score=-1.09"
  ]
 }
