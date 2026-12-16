@@ -73,15 +73,10 @@
   "You know how to whistle, don't you, Steve? You just put your lips together and blow.",
   "Would you be shocked if I put on something more comfortable?",
   "You never really understand a person until you consider things from his point of view.",
-  "Louis, I think this is the beginning of a beautiful friendship."
+  "Louis, I think this is the beginning of a beautiful friendship.",
+  "I always get the fuzzy end of the lollipop."
  ],
  "events": [
-  "Grace Kelly starred in Rear Window and The Country Girl",
-  "Elvis Presley starred in Jailhouse Rock",
-  "Rudolph Valentino became a sensation in The Sheik",
-  "Becky Sharp became the first feature in three-strip Technicolor",
-  "Breakfast at Tiffany's premiered",
-  "Pickford, Chaplin, Fairbanks and Griffith founded United Artists",
   "television's first Emmy Awards were presented",
   "Dracula and Frankenstein started Universal's monster craze",
   "the Hollywoodland sign went up in the hills above Los Angeles",
@@ -135,11 +130,15 @@
   "Pickford, Chaplin, Fairbanks and Griffith founded United Artists",
   "the Production Code began to be strictly enforced",
   "Becky Sharp became the first feature in three-strip Technicolor",
-  "The Adventures of Robin Hood dazzled audiences in Technicolor"
+  "The Adventures of Robin Hood dazzled audiences in Technicolor",
+  "the first Academy Awards were presented in Hollywood",
+  "Becky Sharp became the first feature in three-strip Technicolor",
+  "the war ended and Hollywood's stars came home",
+  "Breakfast at Tiffany's premiered",
+  "Clara Bow became the 'It Girl' in It",
+  "Grace Kelly starred in Rear Window and The Country Girl"
  ],
  "prompts": [
-  "Who did we miss?",
-  "Which decade was the best?",
   "Which era would you visit?",
   "Who did we miss?",
   "Remember these faces?",
@@ -157,12 +156,11 @@
   "Could you watch a silent film?",
   "Remember these faces?",
   "Ever been to a boardwalk?",
-  "Best year for movies?"
+  "Best year for movies?",
+  "Which nickname fits best?",
+  "Which era would you visit?"
  ],
  "themes": [
-  "nicknames",
-  "beach",
-  "couples",
   "golden",
   "talkies",
   "war",
@@ -189,7 +187,10 @@
   "fifties",
   "silent",
   "beach",
-  "golden"
+  "golden",
+  "couples",
+  "talkies",
+  "nicknames"
  ],
  "lf_themes": [
   "beach",
