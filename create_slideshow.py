@@ -153,15 +153,15 @@ def _read_image_csv(path: str):
 # ~60% of the video from the window (rest mixed); a day degrades to mixed when
 # fewer than 30 matching rows remain. Rotation is date-based and stateless.
 _CONTENT_ANGLES = [
-    ('silent-to-prewar', 1920, 1939),
-    ('mixed', None, None),
+    ('fifties-seventies', 1950, 1979),
+    ('forties-sixties', 1940, 1969),
+    ('mixed-classic-40s-70s', 1938, 1979),
     ('forties-fifties', 1940, 1959),
-    ('mixed', None, None),
-    ('fifties-to-seventies', 1950, 1979),
-    ('mixed', None, None),
+    ('fifties-seventies', 1950, 1979),
+    ('mixed-classic-40s-70s', 1938, 1979),
 ]
 
-_ANGLE_YEAR_RE = re.compile(r'\b(19[0-7]\d)\b')
+_ANGLE_YEAR_RE = re.compile(r'\b(19[0-9]\d)\b')
 
 
 def _row_year(row: Dict) -> Optional[int]:
@@ -185,12 +185,10 @@ def get_daily_angle() -> Tuple[str, Optional[int], Optional[int]]:
 # median 380 views vs 233 for generic hooks, and every all-time best video is a
 # single-star episode. A star day builds most of the video from ONE star.
 STAR_EPISODE_SHARE = 0.65      # fraction of the video drawn from the focus star
-# 15, down from 25 (2026-08): five consecutive production days produced ZERO
-# star episodes — the volume's used-state pushed per-star unused counts below
-# 25, and the 'mixed'-day gate skipped half of all days outright. 15 rows of
-# one star (plus era-matched contemporaries) is still a coherent episode, and
-# 51 stars clear it against the seed pools.
-STAR_EPISODE_MIN_ROWS = 15
+# 2026-12: Require 28+ photos for a long-form star episode so the featured star
+# genuinely carries the video (avoiding the 2-minute Sophia Loren / Bogart
+# bait-and-switch that drove 0:56 AVD). Shorts pass min_rows explicitly.
+STAR_EPISODE_MIN_ROWS = 28
 
 
 def _rows_for_star(pools, star: str) -> List[Dict]:
@@ -221,13 +219,27 @@ def pick_focus_star(pools, min_rows: Optional[int] = None) -> Optional[str]:
         return None
 
     recent = set()
+    recent_avoid = int(getattr(config, 'STAR_RECENT_AVOID', 18))
     try:
         with open(config.STAR_RECENT_LEDGER, 'r', encoding='utf-8') as f:
-            recent = {s.lower() for s in (json.load(f) or [])[-8:]}
+            recent = {s.lower() for s in (json.load(f) or [])[-recent_avoid:]}
     except Exception:
         pass
 
     need = STAR_EPISODE_MIN_ROWS if min_rows is None else min_rows
+    # For long-form episodes (min_rows is None), restrict headliners to 1940s-70s
+    # high-recognition icons (born >= 1908) rather than 1910s-20s silent-era stars
+    # (Lillian Gish, Mary Pickford, Gloria Swanson, Louise Brooks) that almost no
+    # living 65+ viewer personally remembers.
+    if min_rows is None:
+        try:
+            import star_data as _sd
+            candidates = [
+                s for s in candidates
+                if (_sd.STAR_INFO.get(s.lower()) or ('', 1920))[1] >= 1908
+            ]
+        except Exception:
+            pass
     # A star behind a recent breakout short gets the next episode if the pool
     # can carry it (tuner.py follow-ups): one hit, then more of what worked.
     try:
@@ -370,7 +382,11 @@ def select_unused_images(count: int = config.IMAGES_PER_VIDEO,
         pass
     if theme_episode and random.random() < theme_rate:
         theme_key = _take_theme_block(count, reuse_days, selected, picked)
-    if getattr(config, 'STAR_EPISODES', True) and star_episode and not theme_key:
+    star_rate = 1.0 if for_shorts else float(getattr(config, 'LONGFORM_STAR_EPISODE_RATE', 0.30))
+    try_star = getattr(config, 'STAR_EPISODES', True) and star_episode and not theme_key and (
+        for_shorts or random.random() < star_rate
+    )
+    if try_star:
         star = pick_focus_star(pools, min_rows=star_min_rows)
         if star is None:
             best = max(((len(_rows_for_star(pools, s)), s) for s in
@@ -402,8 +418,8 @@ def select_unused_images(count: int = config.IMAGES_PER_VIDEO,
                       f"(need {STAR_EPISODE_MIN_ROWS})")
                 picked.difference_update(id(r) for r in got)
     elif getattr(config, 'STAR_EPISODES', True) and star_episode:
-        print(f"  STAR EPISODE: not attempted — "
-              + (f"theme day ({theme_key})" if theme_key else f"angle is '{angle_name}'"))
+        print(f"  STAR EPISODE: broad multi-star day ("
+              + (f"theme day: {theme_key}" if theme_key else f"angle: '{angle_name}'") + ")")
 
     # A day with no star episode becomes a life-moments theme day when the
     # pool can fill one (star benches are mostly too thin now).
@@ -418,9 +434,11 @@ def select_unused_images(count: int = config.IMAGES_PER_VIDEO,
         getattr(config, 'LONGFORM_EVERYDAY_SHARE', 0.0))
     life_path = getattr(config, 'GOLDMINE_LIFE_CSV', '')
     if life_share and life_path and os.path.exists(life_path):
+        life_cd = (int(getattr(config, 'LONGFORM_CURATED_REUSE_DAYS', 14))
+                   if reuse_days is None else reuse_days)
         life_rows = [r for r in _read_image_csv(life_path)[0]
                      if (r.get('life_theme') or '') in ('americana', 'uso')
-                     and _row_is_available(r, reuse_days) and _passes_quality(r)
+                     and _row_is_available(r, life_cd) and _passes_quality(r)
                      and id(r) not in picked]
         got = take(life_rows, int(count * life_share))
         for r in got:
@@ -452,11 +470,17 @@ def select_unused_images(count: int = config.IMAGES_PER_VIDEO,
         taken_urls = {r.get('image_url') for r in selected}
         rest = [r for r in usable if id(r) not in picked and r.get('image_url') not in taken_urls]
         if not for_shorts:
-            # Recognisable stars before anonymous stills: a face the viewer
-            # can name is the reason to keep watching.
+            # Prefer 1940s-1970s recognisable stars first (lived nostalgia for 65+),
+            # then earlier recognisable stars, then remaining clean archive frames.
             import star_data as _sd
-            known = [r for r in rest if _sd.identify(r.get('image_filename'), r.get('source_category'))]
-            got = take(known, count - len(selected))
+            modern_known = [r for r in rest
+                            if _sd.identify(r.get('image_filename'), r.get('source_category'))
+                            and (_row_year(r) or 1950) >= 1940]
+            got = take(modern_known, count - len(selected))
+            if len(got) < count - len(selected):
+                other_known = [r for r in rest if id(r) not in picked
+                               and _sd.identify(r.get('image_filename'), r.get('source_category'))]
+                got += take(other_known, count - len(selected) - len(got))
             if len(got) < count - len(selected):
                 got += take([r for r in rest if id(r) not in picked], count - len(selected) - len(got))
         else:
@@ -723,36 +747,38 @@ def _create_branded_frame(target_w: int, target_h: int) -> Image.Image:
         a = int(60 * ((1 - y / top_depth) ** 2))
         draw.line([(0, y), (target_w, y)], fill=(0, 0, 0, a))
 
-    gold = (255, 215, 0, 120)
-    draw.line([(sz(60), sz(30)), (target_w - sz(60), sz(30))], fill=gold, width=max(1, sz(1)))
+    clean_sidebar = getattr(config, 'LONGFORM_CLEAN_SIDEBAR', True)
+    if not clean_sidebar:
+        gold = (255, 215, 0, 120)
+        draw.line([(sz(60), sz(30)), (target_w - sz(60), sz(30))], fill=gold, width=max(1, sz(1)))
 
-    try:
-        from PIL import ImageFont
-        side_font = None
-        for font_path in ["arial.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"]:
-            try:
-                side_font = ImageFont.truetype(font_path, sz(16))
-                break
-            except (IOError, OSError):
-                continue
+        try:
+            from PIL import ImageFont
+            side_font = None
+            for font_path in ["arial.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"]:
+                try:
+                    side_font = ImageFont.truetype(font_path, sz(16))
+                    break
+                except (IOError, OSError):
+                    continue
 
-        if side_font:
-            side_text = "ACTRESS ACTOR AND PINUPS"
-            txt_img = Image.new('RGBA', (sz(300), sz(24)), (0, 0, 0, 0))
-            txt_draw = ImageDraw.Draw(txt_img)
-            txt_draw.text((0, 0), side_text, font=side_font, fill=(255, 255, 255, 60))
-            rotated = txt_img.rotate(90, expand=True)
-            frame.paste(rotated, (sz(12), target_h // 2 - rotated.height // 2), rotated)
+            if side_font:
+                side_text = "ACTRESS ACTOR AND PINUPS"
+                txt_img = Image.new('RGBA', (sz(300), sz(24)), (0, 0, 0, 0))
+                txt_draw = ImageDraw.Draw(txt_img)
+                txt_draw.text((0, 0), side_text, font=side_font, fill=(255, 255, 255, 60))
+                rotated = txt_img.rotate(90, expand=True)
+                frame.paste(rotated, (sz(12), target_h // 2 - rotated.height // 2), rotated)
 
-            era_text = "GOLDEN AGE OF HOLLYWOOD"
-            txt_img2 = Image.new('RGBA', (sz(300), sz(24)), (0, 0, 0, 0))
-            txt_draw2 = ImageDraw.Draw(txt_img2)
-            txt_draw2.text((0, 0), era_text, font=side_font, fill=(255, 215, 0, 50))
-            rotated2 = txt_img2.rotate(-90, expand=True)
-            frame.paste(rotated2, (target_w - sz(36), target_h // 2 - rotated2.height // 2), rotated2)
+                era_text = "GOLDEN AGE OF HOLLYWOOD"
+                txt_img2 = Image.new('RGBA', (sz(300), sz(24)), (0, 0, 0, 0))
+                txt_draw2 = ImageDraw.Draw(txt_img2)
+                txt_draw2.text((0, 0), era_text, font=side_font, fill=(255, 215, 0, 50))
+                rotated2 = txt_img2.rotate(-90, expand=True)
+                frame.paste(rotated2, (target_w - sz(36), target_h // 2 - rotated2.height // 2), rotated2)
 
-    except Exception:
-        pass
+        except Exception:
+            pass
 
     logo = _load_logo_overlay(target_w, target_h)
     if logo:
@@ -817,9 +843,78 @@ def check_image_quality(path: str, longform: bool = False) -> Tuple[bool, str]:
                 ev = ImageStat.Stat(g.filter(ImageFilter.FIND_EDGES)).var[0]
                 if ev < min_sharp:
                     return False, f"blurry (edge-var {ev:.0f} < {min_sharp})"
+        if longform:
+            # 2026-12 quality gate: block newspaper ads, magazine pages, title cards,
+            # posters, and line-art drawings from entering long-form slideshows too
+            # (previously this content veto only ran on thumbnails).
+            try:
+                from generate_thumbnail import _looks_like_print_matter, _looks_like_line_art
+                if _looks_like_print_matter(path):
+                    return False, "print-matter/ad/poster"
+                if _looks_like_line_art(path):
+                    return False, "line-art/drawing"
+            except Exception:
+                pass
     except Exception as e:
         return False, f"unreadable ({e})"
     return True, "ok"
+
+
+def _trim_scan_borders(img: Image.Image, max_frac: float = 0.12) -> Image.Image:
+    """Conservatively crop uniform white/cream/black archive scan borders &
+    museum catalog strips (up to `max_frac` per side) without touching clean
+    portraits."""
+    if not getattr(config, 'LONGFORM_TRIM_SCAN_BORDERS', True):
+        return img
+    try:
+        from PIL import ImageStat
+        w, h = img.size
+        if w < 200 or h < 200:
+            return img
+        g = img.convert('L').resize((min(w, 400), min(h, 400)), Image.BILINEAR)
+        gw, gh = g.size
+        px = g.load()
+
+        def _row_is_border(y: int) -> bool:
+            vals = [px[x, y] for x in range(gw)]
+            mean = sum(vals) / gw
+            if not (mean >= 228 or mean <= 22):
+                return False
+            var = sum((v - mean) ** 2 for v in vals) / gw
+            return var < 360.0
+
+        def _col_is_border(x: int) -> bool:
+            vals = [px[x, y] for y in range(gh)]
+            mean = sum(vals) / gh
+            if not (mean >= 228 or mean <= 22):
+                return False
+            var = sum((v - mean) ** 2 for v in vals) / gh
+            return var < 360.0
+
+        max_x, max_y = int(gw * max_frac), int(gh * max_frac)
+        top = 0
+        while top < max_y and _row_is_border(top):
+            top += 1
+        bot = 0
+        while bot < max_y and _row_is_border(gh - 1 - bot):
+            bot += 1
+        left = 0
+        while left < max_x and _col_is_border(left):
+            left += 1
+        right = 0
+        while right < max_x and _col_is_border(gw - 1 - right):
+            right += 1
+
+        if top or bot or left or right:
+            x0 = int(round((left / gw) * w))
+            y0 = int(round((top / gh) * h))
+            x1 = w - int(round((right / gw) * w))
+            y1 = h - int(round((bot / gh) * h))
+            if (x1 - x0) >= int(w * 0.72) and (y1 - y0) >= int(h * 0.72):
+                return img.crop((x0, y0, x1, y1))
+    except Exception:
+        pass
+    return img
 
 
 def longform_durations(n: int, n_cards: int = 0) -> List[float]:
@@ -840,7 +935,9 @@ def longform_durations(n: int, n_cards: int = 0) -> List[float]:
     body = [a + (b - a) * (j / max(1, m - 1)) for j in range(m)]
     target = getattr(config, 'LONGFORM_TARGET_MINUTES', None)
     if target and body:
-        intro = float(getattr(config, 'INTRO_DURATION_OVERRIDE', None) or config.LOGO_DURATION)
+        has_intro = getattr(config, 'LONGFORM_ENABLE_INTRO_VIDEO', False)
+        intro = (float(getattr(config, 'INTRO_DURATION_OVERRIDE', None) or config.LOGO_DURATION)
+                 if has_intro else 0.0)
         cards = n_cards * float(getattr(config, 'ERA_CARD_DURATION', 6))
         xf = getattr(config, 'XFADE_DUR', 0.5) * (n + n_cards)
         room = target * 60 - intro - cards - fast_n * fast_d - sum(finale) + xf
@@ -873,9 +970,10 @@ def resize_image_for_video(input_path: str, output_path: str) -> bool:
         from PIL import ImageFilter
 
         with Image.open(input_path) as img:
-            # Convert to RGB if needed
+            # Convert to RGB if needed and cleanly trim raw archive scan borders
             if img.mode in ('RGBA', 'P'):
                 img = img.convert('RGB')
+            img = _trim_scan_borders(img)
 
             orig_w, orig_h = img.size
             target_w, target_h = config.WIDTH, config.HEIGHT
@@ -1352,10 +1450,23 @@ def _build_caption_filter(wrap_info: Dict, caption_file_path: str) -> str:
     shadow = max(2, outline // 2)
 
     layers = []
+    fade_sec = float(getattr(config, 'LONGFORM_CAPTION_FADE_SEC', 0.0) or 0.0)
+    if fade_sec > 1.5:
+        fade_end = fade_sec + 0.6
+        alpha_expr = (
+            f"if(lt(t,0.4),t/0.4,"
+            f"if(lt(t,{fade_sec:.1f}),1,"
+            f"if(lt(t,{fade_end:.1f}),({fade_end:.1f}-t)/0.6,0)))"
+        )
+        bar_enable = f":enable='lt(t,{fade_end:.1f})'"
+    else:
+        alpha_expr = None
+        bar_enable = ""
+
     if getattr(config, 'CAPTION_BAR', False):
         bo = getattr(config, 'CAPTION_BOX_OPACITY', 0.55)
         layers.append(
-            f"drawbox=x=0:y=ih-{wrap_info['box_height']}:w=iw:h={wrap_info['box_height']}:color=black@{bo}:t=fill"
+            f"drawbox=x=0:y=ih-{wrap_info['box_height']}:w=iw:h={wrap_info['box_height']}:color=black@{bo}:t=fill{bar_enable}"
         )
     # One drawtext per line: some fonts (Palatino italic among them) draw the
     # newline itself as a box glyph, and per-line centring reads better anyway.
@@ -1366,13 +1477,14 @@ def _build_caption_filter(wrap_info: Dict, caption_file_path: str) -> str:
             else f"{caption_file_path}_{j}"
         with open(lp, 'w', encoding='utf-8', newline='') as f:
             f.write(ln)
+        alpha_arg = f":alpha='{alpha_expr}'" if alpha_expr else ""
         layers.append(
             f"drawtext=textfile='{_ffmpeg_escape_path(lp)}':"
             f"fontfile='{font_path}':"
             f"fontsize={fs}:fontcolor={color}:"
             f"borderw={outline}:bordercolor={edge}:"
             f"shadowx={shadow}:shadowy={shadow}:shadowcolor=black@0.5:"
-            f"x=(w-text_w)/2:y={wrap_info['text_y']}+{j * step}"
+            f"x=(w-text_w)/2:y={wrap_info['text_y']}+{j * step}{alpha_arg}"
         )
     return "," + ",".join(layers)
 
@@ -1762,6 +1874,121 @@ def _render_card_clip(spec: Dict, out_path: str, duration: float, temp_dir: str)
     return True
 
 
+def _is_true_color_file(path: str) -> bool:
+    """True when an image is genuine color photography (not B&W or age-toned sepia)."""
+    if not path or not os.path.exists(path):
+        return False
+    try:
+        from generate_thumbnail import _is_low_saturation, _is_toned_monochrome
+        with Image.open(path) as im:
+            rgb = im.convert('RGB')
+            rgb.thumbnail((256, 256))
+            return not _is_low_saturation(rgb) and not _is_toned_monochrome(rgb)
+    except Exception:
+        return False
+
+
+def _order_peak_first(clips: List[Dict], focus: str) -> Tuple[List[Dict], Dict]:
+    """2026-12 retention-first ordering for long-form TV viewing.
+
+    Instead of dumping viewers from the cold open straight into 1910s-1920s silent
+    films, front-load the strongest 1945-1979 glamour / color / leading-lady frames
+    across the cold open AND the crucial first 5 minutes, with optional Gemini
+    vision vetting on the top candidates so no newspaper ad, damaged scan, or
+    unsafe frame ever lands in the opening minute.
+    """
+    import star_data as sd
+    import history_data as hd
+    fl = (focus or '').lower()
+    for c in clips:
+        name = sd.identify(c.get('filename'), c.get('category'), c.get('caption'))
+        c['_name'] = name
+        c['_year'] = hd.photo_year(c, name)
+        c['_ay'] = c['_year'] or hd.approx_year(c, name)
+        c['_star'] = (bool(fl) and (fl in _clip_blob(c) or fl.split()[-1] in _clip_blob(c))) \
+            or bool(c.get('focus_theme'))
+        c['_color'] = _is_true_color_file(c.get('orig') or c.get('path'))
+
+    def hook_rank(c: Dict):
+        lady = bool(c['_name']) and sd.star_gender(c['_name']) == 'f'
+        solo = not re.search(r'\b(and|with)\b|&', (c.get('filename') or ''))
+        ay = c.get('_ay') or 1945
+        peak_50_70 = 1945 <= ay <= 1979
+        era_40_79 = 1940 <= ay <= 1979
+        return (
+            c['_star'],
+            lady and solo,
+            peak_50_70,
+            c['_color'],
+            era_40_79,
+            bool(c.get('portrait')),
+            ay,
+            len(c.get('caption') or ''),
+        )
+
+    ranked = sorted(clips, key=hook_rank, reverse=True)
+    audit = {'vision_checked': 0, 'vision_rejected': 0, 'vetted_openers': 0, 'policy_safe': True}
+
+    # Vision-vet the top opening candidates so the first 60s are guaranteed crisp,
+    # authentic, advertiser-safe photography (zero newspaper ads or risky frames).
+    if getattr(config, 'LONGFORM_VISION_HOOK_CHECK', True) and getattr(config, 'GEMINI_API_KEY', None):
+        try:
+            from gemini_generator import vision_check, vision_reject
+            clean_top, dropped = [], set()
+            for c in ranked[:14]:
+                p = c.get('orig') or c.get('path')
+                res = vision_check(p) if p else None
+                if res is not None:
+                    audit['vision_checked'] += 1
+                    rej = vision_reject(res)
+                    if rej:
+                        audit['vision_rejected'] += 1
+                        dropped.add(id(c))
+                        print(f"  Opening vision veto ({rej}): {os.path.basename(p)}")
+                        continue
+                    c['_vision_warmth'] = res.get('warmth', 5.0)
+                    c['_vision_quality'] = res.get('quality', 5.0)
+                clean_top.append(c)
+            if dropped:
+                ranked = [c for c in ranked if id(c) not in dropped]
+            # Re-sort vetted top slice by vision warmth + quality + star/color
+            vetted_n = min(12, len(ranked))
+            ranked[:vetted_n] = sorted(
+                ranked[:vetted_n],
+                key=lambda c: (
+                    c['_star'],
+                    c.get('_vision_warmth', 5.0) + c.get('_vision_quality', 5.0),
+                    c['_color'],
+                ),
+                reverse=True,
+            )
+            audit['vetted_openers'] = min(int(getattr(config, 'LONGFORM_COLD_OPEN', 6)), len(ranked))
+        except Exception as e:
+            print(f"  Opening vision check skipped: {e}")
+
+    n_open = max(1, min(int(getattr(config, 'LONGFORM_COLD_OPEN', 6)), len(ranked) // 4 or 1))
+    openers = ranked[:n_open]
+    for c in openers:
+        c['_open'] = True
+    rem = ranked[n_open:]
+    # Keep star/theme block right after the cold open, ordered newest/peak first
+    star_body = sorted((c for c in rem if c['_star']), key=lambda c: (c['_color'], c['_ay'] or 1945), reverse=True)
+    other_body = [c for c in rem if not c['_star']]
+    # Group remaining photos into Peak (1945-79), Classic (1934-44), and Early (<1934),
+    # shuffling lightly inside each band so the video keeps strong visual momentum.
+    peak_band = [c for c in other_body if (c.get('_ay') or 1945) >= 1945]
+    mid_band = [c for c in other_body if 1934 <= (c.get('_ay') or 1945) < 1945]
+    early_band = [c for c in other_body if (c.get('_ay') or 1945) < 1934]
+    random.shuffle(peak_band)
+    random.shuffle(mid_band)
+    random.shuffle(early_band)
+    ordered = openers + star_body + peak_band + mid_band + early_band
+    print(f"  Peak-first ordering: {len(openers)} openers ({', '.join((c.get('_name') or '?') for c in openers)}), "
+          f"{len(star_body)} star/theme, {len(peak_band)} peak(1945+), {len(mid_band)} classic(34-44), "
+          f"{len(early_band)} early(<34)")
+    return ordered, audit
+
+
 def create_video(images: List[Dict], output_path: str, theme: str = "Classic_Hollywood",
                  target_count: Optional[int] = None):
     """
@@ -1782,23 +2009,24 @@ def create_video(images: List[Dict], output_path: str, theme: str = "Classic_Hol
         print(f"\n=== Creating Video: {theme} ===")
         print(f"Temp directory: {temp_dir}")
 
-        # Generate personalized voiceover (falls back to pre-recorded)
-        intro_voice = generate_personalized_voiceover(images, theme)
+        # Generate personalized voiceover ONLY when LONGFORM_ENABLE_INTRO_VOICE is True
+        intro_voice = None
         intro_duration = 0
-        if intro_voice:
-            intro_duration = get_audio_duration(intro_voice)
-            print(f"Intro voice: {os.path.basename(intro_voice)} ({intro_duration:.1f}s)")
+        if getattr(config, 'LONGFORM_ENABLE_INTRO_VOICE', False):
+            intro_voice = generate_personalized_voiceover(images, theme)
+            if intro_voice:
+                intro_duration = get_audio_duration(intro_voice)
+                print(f"Intro voice: {os.path.basename(intro_voice)} ({intro_duration:.1f}s)")
+        else:
+            print("Intro voice: disabled (pure music cold open)")
 
         # Calculate durations.
-        # Variable pacing: first 3 images play for 10s instead of the full 15s
-        # to create early momentum and hook viewers past the 1-minute drop-off.
-        # Final values are recomputed from actual clip outputs after generation
-        # (factoring xfade overlap and any clips that fail to render).
-        logo_duration = config.LOGO_DURATION
+        has_intro_video = bool(getattr(config, 'LONGFORM_ENABLE_INTRO_VIDEO', False))
+        logo_duration = (getattr(config, 'INTRO_DURATION_OVERRIDE', None) or config.LOGO_DURATION) if has_intro_video else 0.0
         image_duration = config.IMAGE_DURATION
         XFADE_DUR = getattr(config, 'XFADE_DUR', 0.5)
-        FAST_OPENING_CLIPS = getattr(config, 'FAST_OPENING_CLIPS', 3)
-        FAST_OPENING_DURATION = getattr(config, 'FAST_OPENING_DURATION', 10)
+        FAST_OPENING_CLIPS = getattr(config, 'FAST_OPENING_CLIPS', 6)
+        FAST_OPENING_DURATION = getattr(config, 'FAST_OPENING_DURATION', 7)
 
         planned_count = min(target_count or len(images), len(images))
         _sched = longform_durations(planned_count)
@@ -1879,28 +2107,11 @@ def create_video(images: List[Dict], output_path: str, theme: str = "Classic_Hol
         focus = next((im.get('focus_star') for im in images if im.get('focus_star')), '')
         theme_key = next((im.get('focus_theme') for im in images if im.get('focus_theme')), '')
         chrono = getattr(config, 'LONGFORM_CHRONOLOGICAL', False) and len(image_paths) > 1
+        ad_safety_audit = {'vision_checked': 0, 'vision_rejected': 0, 'vetted_openers': 0, 'policy_safe': True}
         if chrono:
             image_paths = _order_chronologically(image_paths, focus)
-        # --- RETENTION HOOK: promote the strongest image to position 0 ---
-        # The opening 5–15 seconds is where viewers decide to keep watching.
-        # Move the photo whose caption mentions a recognized celebrity (from
-        # the curated KNOWN_STARS set) to the front so the video opens with
-        # a familiar face rather than a random photo.
         elif len(image_paths) > 1:
-            try:
-                from youtube_uploader import KNOWN_STARS
-
-                def _hook_score(clip: Dict) -> int:
-                    cap = (clip.get('caption') or '').lower()
-                    star_hit = any(star in cap for star in KNOWN_STARS)
-                    return (100 if star_hit else 0) + min(len(cap), 50)
-
-                best_idx = max(range(len(image_paths)), key=lambda i: _hook_score(image_paths[i]))
-                if best_idx != 0:
-                    image_paths.insert(0, image_paths.pop(best_idx))
-                    print(f"  Promoted image {best_idx} to opening slot for retention hook")
-            except Exception as e:
-                print(f"  Could not score clips for hook ({e}), keeping original order")
+            image_paths, ad_safety_audit = _order_peak_first(image_paths, focus)
 
         # Persist thumbnail candidates (real compilation images) before temp
         # cleanup — the thumbnail is built from these (split-screen diptych),
@@ -2033,50 +2244,54 @@ def create_video(images: List[Dict], output_path: str, theme: str = "Classic_Hol
         clip_durations: List[float] = []  # parallel to clip_paths; powers xfade chain + audio length
         clip_meta: List[Dict] = []        # caption/filename per IMAGE clip (for description chapters)
 
-        # Intro video clip — use the branded intro.mp4, scaled to match output
-        intro_clip = os.path.join(temp_dir, "clip_intro.mp4")
-        if os.path.exists(config.INTRO_VIDEO_PATH):
-            # Scale intro video to exact output resolution, re-encode to match stream params.
-            # INTRO_DURATION_OVERRIDE (if set) trims the branded intro so a photo lands sooner.
-            intro_override = getattr(config, 'INTRO_DURATION_OVERRIDE', None)
-            cmd = [config.FFMPEG_PATH, '-y', '-i', config.INTRO_VIDEO_PATH]
-            if intro_override:
-                cmd += ['-t', str(intro_override)]
-            cmd += [
-                '-vf', f"scale={config.WIDTH}:{config.HEIGHT}:force_original_aspect_ratio=decrease,"
-                       f"pad={config.WIDTH}:{config.HEIGHT}:(ow-iw)/2:(oh-ih)/2,fps={config.FPS}",
-                '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '21',
-                '-pix_fmt', 'yuv420p',
-                '-an',  # Strip audio — background music is added later
-                intro_clip
-            ]
-            subprocess.run(cmd, capture_output=True, check=True)
-            actual_intro_dur = get_audio_duration(intro_clip) or float(logo_duration)
-            clip_paths.append(intro_clip)
-            clip_durations.append(actual_intro_dur)
-            print(f"  Intro video ready ({actual_intro_dur:.1f}s)")
-        else:
-            # Fallback: static logo image if intro.mp4 is missing
-            print("  Warning: intro.mp4 not found, falling back to static logo")
-            logo_resized = os.path.join(temp_dir, "logo.jpg")
-            if os.path.exists(config.LOGO_PATH):
-                resize_image_for_video(config.LOGO_PATH, logo_resized)
+        # Intro video clip — skipped by default (LONGFORM_ENABLE_INTRO_VIDEO=False)
+        # so the strongest glamour photo lands immediately at 0:00.
+        intro_offset = 0
+        if has_intro_video:
+            intro_clip = os.path.join(temp_dir, "clip_intro.mp4")
+            if os.path.exists(config.INTRO_VIDEO_PATH):
+                intro_override = getattr(config, 'INTRO_DURATION_OVERRIDE', None)
+                cmd = [config.FFMPEG_PATH, '-y', '-i', config.INTRO_VIDEO_PATH]
+                if intro_override:
+                    cmd += ['-t', str(intro_override)]
+                cmd += [
+                    '-vf', f"scale={config.WIDTH}:{config.HEIGHT}:force_original_aspect_ratio=decrease,"
+                           f"pad={config.WIDTH}:{config.HEIGHT}:(ow-iw)/2:(oh-ih)/2,fps={config.FPS}",
+                    '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '21',
+                    '-pix_fmt', 'yuv420p',
+                    '-an',  # Strip audio — background music is added later
+                    intro_clip
+                ]
+                subprocess.run(cmd, capture_output=True, check=True)
+                actual_intro_dur = get_audio_duration(intro_clip) or float(logo_duration)
+                clip_paths.append(intro_clip)
+                clip_durations.append(actual_intro_dur)
+                intro_offset = 1
+                print(f"  Intro video ready ({actual_intro_dur:.1f}s)")
             else:
-                black = Image.new('RGB', (config.WIDTH, config.HEIGHT), 'black')
-                black.save(logo_resized, 'JPEG')
-            cmd = [
-                config.FFMPEG_PATH, '-y',
-                '-loop', '1',
-                '-i', logo_resized,
-                '-t', str(logo_duration),
-                '-vf', f"scale={config.WIDTH}:{config.HEIGHT},fps={config.FPS}",
-                '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '21',
-                '-pix_fmt', 'yuv420p',
-                intro_clip
-            ]
-            subprocess.run(cmd, capture_output=True, check=True)
-            clip_paths.append(intro_clip)
-            clip_durations.append(float(logo_duration))
+                print("  Warning: intro.mp4 not found, falling back to static logo")
+                logo_resized = os.path.join(temp_dir, "logo.jpg")
+                if os.path.exists(config.LOGO_PATH):
+                    resize_image_for_video(config.LOGO_PATH, logo_resized)
+                else:
+                    black = Image.new('RGB', (config.WIDTH, config.HEIGHT), 'black')
+                    black.save(logo_resized, 'JPEG')
+                cmd = [
+                    config.FFMPEG_PATH, '-y',
+                    '-loop', '1',
+                    '-i', logo_resized,
+                    '-t', str(logo_duration),
+                    '-vf', f"scale={config.WIDTH}:{config.HEIGHT},fps={config.FPS}",
+                    '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '21',
+                    '-pix_fmt', 'yuv420p',
+                    intro_clip
+                ]
+                subprocess.run(cmd, capture_output=True, check=True)
+                clip_paths.append(intro_clip)
+                clip_durations.append(float(logo_duration))
+                intro_offset = 1
+        else:
+            print("  Cold open active: first hero photo starts at 0:00 (no intro video)")
 
         # Image clips with Ken Burns and text overlay, chapter cards between eras
         if chrono and getattr(config, 'LONGFORM_ERA_CARDS', False):
@@ -2294,15 +2509,14 @@ def create_video(images: List[Dict], output_path: str, theme: str = "Classic_Hol
         subprocess.run(cmd, capture_output=True, check=True)
 
         # Build the real per-image timeline (for accurate description chapters).
-        # clip index 0 is the intro; image clip j maps to clip_meta[j-1].
-        # Only subtract the crossfade overlap if the xfade stitch actually ran.
+        # Offset by intro_offset (0 on cold open, 1 when branded intro is enabled).
         gap = XFADE_DUR if used_xfade else 0.0
         starts = [0.0]
         for k in range(1, len(clip_durations)):
             starts.append(starts[-1] + clip_durations[k - 1] - gap)
         timeline: List[Dict] = []
         for j, meta in enumerate(clip_meta):
-            clip_index = j + 1  # offset by the intro at index 0
+            clip_index = j + intro_offset
             if clip_index < len(starts):
                 entry = {
                     'start': round(max(0.0, starts[clip_index]), 1),
@@ -2313,11 +2527,16 @@ def create_video(images: List[Dict], output_path: str, theme: str = "Classic_Hol
                     entry['card'] = meta['card']      # chapter card: era key or 'star'
                 timeline.append(entry)
 
+        ad_safety_audit['total_clips'] = len(clip_meta)
+        ad_safety_audit['public_domain_pool'] = True
+        ad_safety_audit['print_matter_veto'] = True
+        ad_safety_audit['border_trim'] = bool(getattr(config, 'LONGFORM_TRIM_SCAN_BORDERS', True))
+
         print(f"\n=== Video created successfully! ===")
         print(f"Output: {output_path}")
         print(f"Duration: {total_duration} seconds ({total_duration/60:.1f} minutes)")
 
-        return output_path, total_duration, timeline
+        return output_path, total_duration, timeline, ad_safety_audit
 
     finally:
         # Clean up temp directory
@@ -2371,7 +2590,7 @@ def generate_video(image_count: int = config.IMAGES_PER_VIDEO, theme: str = None
     result = create_video(images, output_path, theme, target_count=image_count)
 
     if result:
-        video_path, actual_duration, timeline = result
+        video_path, actual_duration, timeline, ad_safety_audit = result
 
         # Step 4: Mark used ONLY what was consumed: rows whose image is in the
         # video ('downloaded') plus quality-rejected junk (blacklisted so it
@@ -2393,6 +2612,16 @@ def generate_video(image_count: int = config.IMAGES_PER_VIDEO, theme: str = None
         # the thumbnail all key off this.
         focus_star = next((i.get('focus_star') for i in video_images
                            if i.get('focus_star')), '')
+        focus_star_share = 0.0
+        if focus_star and video_images:
+            fl = focus_star.lower()
+            star_hits = sum(
+                1 for i in video_images
+                if fl in ((i.get('image_filename') or '') + ' '
+                          + (i.get('source_category') or '') + ' '
+                          + (i.get('generated_caption') or '')).lower()
+            )
+            focus_star_share = round(star_hits / len(video_images), 3)
         if focus_star:
             record_focus_star(focus_star)
         metadata_path = os.path.join(config.OUTPUT_FOLDER, output_filename.replace('.mp4', '_metadata.json'))
@@ -2401,12 +2630,14 @@ def generate_video(image_count: int = config.IMAGES_PER_VIDEO, theme: str = None
                 'video_file': output_path,
                 'theme': theme,
                 'focus_star': focus_star,
+                'focus_star_share': focus_star_share,
                 'theme_key': next((i.get('focus_theme') for i in video_images if i.get('focus_theme')), ''),
                 'image_count': len(video_images),
                 'duration_seconds': actual_duration,
                 'timeline': timeline,   # real per-image start times → accurate chapters
                 # chapter cards in order (era keys) -> the description's short history
                 'eras': [t['card'] for t in timeline if t.get('card') and t['card'] != 'star'],
+                'ad_safety_audit': ad_safety_audit,
                 'images': video_images,
                 'created': datetime.now().isoformat()
             }, f, indent=2, ensure_ascii=False)

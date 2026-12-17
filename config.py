@@ -67,11 +67,12 @@ VISION_OVERSELECT = 1.3      # download buffer for quality-gate rejects
 # visibly shortens the video (a test run fell from 56s to 46.5s).
 SHORT_OVERSELECT = 1.9
 
-# === SHORTS (primary format since 2026-08) ===
-# The channel's own history: Shorts out-performed long-form ~2:1 in every month
-# they ran (Aug 2025 medians 912 vs 560; Sep 2025 1,262 vs 586) and have been
-# unused since. Vertical, fast, music-led.
-SHORTS_PER_DAY = 4           # owner asked for 2-4; 4 once Actions minutes became free (public repo)
+# === SHORTS (paused 2026-12 for 30-day long-form audience realignment) ===
+# Studio Analytics (Dec 2026) showed Shorts drew 93% of new subs from a mobile,
+# 47%-female, 40%-under-55 demo with only 3% overlap into the 64%-TV, 92%-male,
+# 100%-55+ long-form audience (and burned ~6,400 API quota units/day).
+# Flip back to 1+ anytime, or use `workflow_dispatch` with `shorts: N`.
+SHORTS_PER_DAY = 0
 SHORT_WIDTH = 1080
 SHORT_HEIGHT = 1920
 SHORT_IMAGE_COUNT = 13       # 3x3s + 10x5s - xfade overlap = ~56s
@@ -84,11 +85,11 @@ SHORT_KENBURNS = True
 # CURATED pool. The bulk pools are where damaged scans and scene stills live —
 # a test short built from them led with an unglamorous, damaged street photo.
 SHORT_CURATED_ONLY = True
-LONGFORM_PER_DAY = 1         # keep one long-form for watch-time; 0 disables
-LONGFORM_EVERY_N_DAYS = 1    # daily again: the repo is public, so runner minutes
-                             # are free. Set 2 to halve long-form cost if it
-                             # ever goes private again (scheduler COST GATE).
-DOWNLOAD_WIDTH = 1920         # max px fetched from Commons (API-resolved; never upscaled)
+LONGFORM_PER_DAY = 1         # keep one long-form per active slot; 0 disables
+LONGFORM_EVERY_N_DAYS = 2    # 2026-12: 3-4 deeply curated long-form releases/week
+                             # instead of 7/week — doubles fresh 1940s-70s photo
+                             # depth per video and stops subscriber feed fatigue.
+DOWNLOAD_WIDTH = 1920        # max px fetched from Commons (API-resolved; never upscaled)
 
 # === CSV FILES ===
 # goldmine3 = the curated, license-checked, real-portrait pool from harvest_goldmine3.py.
@@ -119,38 +120,41 @@ FPS = 30
 # per impression vs the old 45 @ 15s (~11 min) format; daily 4K encode load
 # is unchanged because cadence dropped from 2 videos/day to 1.
 IMAGE_DURATION = 12        # seconds per image (verified reference-channel pace)
-LOGO_DURATION = 15         # seconds for intro video (intro.mp4)
-VIDEO_LENGTH_MIN = 19      # minutes minimum
-VIDEO_LENGTH_MAX = 22      # minutes maximum
-IMAGES_PER_VIDEO = 60      # 2026-11: ~40 min SLOW format (owner). Length comes from
-                           # longer holds, not many more photos: the pool could not
-                           # refill 100 a day at a 30-day reuse.
+LOGO_DURATION = 15         # seconds for intro video (intro.mp4, when enabled)
+VIDEO_LENGTH_MIN = 18      # minutes minimum
+VIDEO_LENGTH_MAX = 21      # minutes maximum
+IMAGES_PER_VIDEO = 95      # 2026-12: 95 curated photos @ 10-14s = ~19 min sweet spot
+                           # (matches 50/60 top competitor hits; eliminates 25-40s stall)
 
-# === LONG-FORM PACING (owner, 2026-11-02) ===
-# "Go slower, around 40 minutes": 7-10% of viewers stay to the end of a relaxing
-# video, so the pace eases off as it goes and the closing photos linger for a
-# minute or more. Durations ramp from PACE_START to PACE_END across the body and
-# are then scaled so the whole video lands near the target; FINALE holds apply
-# to the last few photos.
-LONGFORM_TARGET_MINUTES = 25         # was 40 (2026-11-02..16): first-3-day views fell to a
-                                     # median 90 from 132 at 14 min; 25 keeps the slow, lingering
-                                     # close with a third fewer photos to find each day
-LONGFORM_LEAD_DAYS = 14             # keep long-form scheduled this many days ahead (owner, 2026-12-04)
-LONGFORM_CATCHUP_PER_RUN = 3        # extra long videos per daily run while that window has gaps
-LONGFORM_COLD_OPEN = 6              # strongest photos first, 8s each (FAST_OPENING_*)
-LONGFORM_EVERYDAY_SHARE = 0.25      # share of a long video from everyday mid-century America
-LONGFORM_CURATED_REUSE_DAYS = 12     # curated star pool recycles faster than IMG_REUSE_DAYS
-LONGFORM_MAX_PRE1930_SHARE = 0.15    # at most this share of a long video from before 1930
-LONGFORM_PACE_START = 14   # seconds per photo just after the quick opening
-LONGFORM_PACE_END = 30     # ...easing to this by the end of the body
-LONGFORM_PACE_MAX = 45     # never hold a body photo longer than this
-LONGFORM_FINALE = [40, 50, 60, 75]   # the last photos linger
+# === LONG-FORM PACING & COLD OPEN (2026-12 retention overhaul) ===
+# Studio retention curves showed 48-56% drop-off before 0:30 and 0:56 AVD (3% APV)
+# on 25-min stretched slideshows with the 13s spoken intro. Now: true 0:00 cold open
+# directly on the strongest glamour photo, pure music fade-in, 10-14s readable pace.
+LONGFORM_ENABLE_INTRO_VIDEO = False  # False = first hero photo lands at 0:00 (no logo screen)
+LONGFORM_ENABLE_INTRO_VOICE = False  # False = pure music (removes 13s VO + auto-CC collision)
+LONGFORM_TARGET_MINUTES = 19         # ~18-20 min container (proven Browse/TV sweet spot)
+LONGFORM_LEAD_DAYS = 14              # keep ~7 long-form uploads queued 14 days ahead for Ads review
+LONGFORM_CATCHUP_PER_RUN = 2         # extra long videos per daily run while that window has gaps
+LONGFORM_COLD_OPEN = 6               # strongest 1945-79 glamour photos first, 7s each
+LONGFORM_EVERYDAY_SHARE = 0.20       # share of a long video from everyday mid-century America
+LONGFORM_CURATED_REUSE_DAYS = 14     # curated star pool recycles faster than IMG_REUSE_DAYS
+LONGFORM_MAX_PRE1930_SHARE = 0.03    # cap pre-1930 silent-era filler (audience is 65+, grew up 50s-80s)
+LONGFORM_STAR_EPISODE_RATE = 0.30    # 30% honest star episodes (1940s-70s icons); 70% broad multi-star
+LONGFORM_PACE_START = 10   # seconds per photo just after the quick opening
+LONGFORM_PACE_END = 13.5   # ...gently easing to this by the end of the body
+LONGFORM_PACE_MAX = 15     # never stall on one static slide longer than this
+LONGFORM_FINALE = [15, 16, 18]       # gentle closing holds without 60-75s dead air
+LONGFORM_CAPTION_FADE_SEC = 8.0      # fade captions out cleanly after 8s so viewers admire the photo
+LONGFORM_TRIM_SCAN_BORDERS = True    # auto-crop white/black museum scan borders & catalog margins
+LONGFORM_VISION_HOOK_CHECK = True    # Gemini vision-vet top cold-open & thumbnail candidates
 
-# === LONG-FORM LOOK (owner, 2026-11-02): golden italic captions, dark amber ambience ===
-LONGFORM_CAPTION_COLOR = "0xF2C14E"      # warm golden yellow
-LONGFORM_CAPTION_OUTLINE = "0x140C02"    # near-black brown, softer than pure black
-LONGFORM_AMBER = True                    # amber-tinted backdrop + gentle warm tone on photos
-LONGFORM_WARM_TONE = 0.30                # 0 = untouched photo, 1 = full sepia-gold tone
+# === LONG-FORM LOOK (2026-12): crisp neutral B&W / true color + high-legibility TV captions ===
+# 64.4% of long-form watch time is on living-room TVs (84.2% age 65+).
+LONGFORM_CAPTION_COLOR = "white"         # crisp high-contrast white for 10-ft TV readability
+LONGFORM_CAPTION_OUTLINE = "black"       # clean dark outline
+LONGFORM_AMBER = False                   # preserve authentic B&W & true vintage color (no sepia wash)
+LONGFORM_WARM_TONE = 0.0                 # 0 = untouched authentic photography
+LONGFORM_CLEAN_SIDEBAR = True            # subtle vignette + small logo only (no vertical sidebar text)
 
 # === KEN BURNS EFFECT ===
 ZOOM_MIN = 1.0
@@ -183,12 +187,12 @@ AUDIO_FILES = [
 if IS_RAILWAY or IS_GITHUB:
     FFMPEG_PATH = "ffmpeg"
     FFPROBE_PATH = "ffprobe"
-    # Regular (non-bold) DejaVu Sans — bold was too thick and chunky.
-    CAPTION_FONT_FILE = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+    # Bold DejaVu Sans for crisp 10-foot living-room TV legibility (84% age 65+).
+    CAPTION_FONT_FILE = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 else:
     FFMPEG_PATH = r"C:\ffmpeg\ffmpeg-8.0-essentials_build\bin\ffmpeg.exe"
     FFPROBE_PATH = r"C:\ffmpeg\ffmpeg-8.0-essentials_build\bin\ffprobe.exe"
-    CAPTION_FONT_FILE = r"C:\Windows\Fonts\arial.ttf"
+    CAPTION_FONT_FILE = r"C:\Windows\Fonts\arialbd.ttf"
 
 # === YOUTUBE API ===
 if IS_GITHUB:
@@ -221,36 +225,29 @@ SCHEDULE_TIMES = ["21:00", "03:00"]  # SGT - two runs per day
 THUMB_ENABLE_ARROW = False        # OFF 2026-10 (owner: "not the red arrows"); measured no effect on OWP
 THUMB_INTIMACY = True             # rank thumbnail frames for warmth: kiss/embrace/dance/beach/evening out
 THUMB_FACE_PROXIMITY = True       # ...plus two faces touching (OpenCV Haar, free); skipped if cv2 missing
-THUMB_WARMTH = 0.35               # subtle warm tone over B&W (0 = neutral; July's sepia was ~1.0)
-THUMB_POSTER_RATE = 0.6          # 2026-11-28: share of long-form thumbnails with poster
-                                  # lettering (competitor standard); tuner.py adjusts it
+THUMB_WARMTH = 0.05               # crisp punchy neutral B&W (0.35 browned B&W; keep real color vivid)
+THUMB_POSTER_RATE = 0.0           # 2026-12: clean zero-text hero images (19/20 RR hits have 0 text;
+                                  # own tuner also showed plain +0.05 beating poster +0.01)
 THUMB_ENABLE_TEXT = False         # on-thumbnail word + subtext OFF — image sells it.
 THUMB_TEXT_WORD = None            # if THUMB_ENABLE_TEXT, force this single ALL-CAPS word (else rotate)
-THUMB_GREYSCALE_RATIO = 0.0       # 0.0 = 100% warm color. Warm tones read better for 65+ eyes.
-THUMB_ENABLE_FRAME = True         # thin warm-gold border + small corner monogram (brand signature)
-THUMB_FACE_BIAS = 0.34            # vertical crop bias toward the upper third → larger face
-# TRUE since 2026-07. Rendering all 25 curated bases through both crops showed
-# the 16:9 single-frame crop clipping the top of the skull on ~60% of this pool
-# (our sources are tall head-and-shoulders studio portraits, unlike the
-# competitors' full-body 35mm frames). The diptych's 637x720 panels are
-# portrait-shaped and keep head, shoulders and some figure - which is also the
-# "face AND figure" look the owner asked for, and the split look they chose.
-THUMB_SPLIT = True
+THUMB_GREYSCALE_RATIO = 0.0       # 0.0 = keep real color photos vivid (top CTR driver on both channels)
+THUMB_ENABLE_FRAME = False        # 2026-12: borderless full-bleed (gold frame + AAP seal shrank/homogenized tiles)
+THUMB_FACE_BIAS = 0.20            # fallback vertical bias when OpenCV face detection finds no box
+# 2026-12: Single full-bleed hero portrait using OpenCV face-aware smart crop
+# (solves the old skull-clipping bug while making faces 2x larger on 64% TV screens).
+# Ultra-tall narrow photos (h/w > 1.75) still cleanly fall back to a borderless 2-panel split.
+THUMB_SPLIT = False
+THUMB_SAVE_AB_VARIANTS = True     # save _thumb_A/B/C.jpg variants for Studio Test & Compare
 THUMB_USE_VIDEO_LEAD = False      # (legacy) single-frame from the video; superseded
 THUMB_RECENT_LEDGER = os.path.join(DATA_FOLDER, "thumb_recent.json")
-# Recently-used TITLES. Three weeks of daily output re-converged on a handful of
-# openers ("Remember How Beautiful They Were?" in 5 of 20 uploads) — the same
-# near-identical-title pattern that preceded the May collapse. The generator
-# reads this ledger and is forbidden from reusing a recent opening.
+# Recently-used TITLES. Avoid repeating any opening for ~2+ months.
 TITLE_RECENT_LEDGER = os.path.join(DATA_FOLDER, "title_recent.json")
-TITLE_RECENT_AVOID = 25           # how many recent titles to consider "too soon"
+TITLE_RECENT_AVOID = 40           # how many recent titles to consider "too soon"
 
-# === STAR EPISODES (2026-07) ===
-# Build most of each video from ONE star so the video is about someone, the
-# title is searchable and the playlist coheres. Random selection meant every
-# video held 60-90 unrelated people and could never be found by search.
+# === STAR EPISODES (2026-12) ===
 STAR_EPISODES = True
 STAR_RECENT_LEDGER = os.path.join(DATA_FOLDER, "star_recent.json")
+STAR_RECENT_AVOID = 18            # don't repeat the same star within 18 episodes (~5-6 weeks)
 THUMB_RECENT_AVOID = 20           # don't reuse the same base within this many uploads (feed freshness)
 
 # === TITLES — Phase A ===
@@ -280,16 +277,16 @@ ENABLE_CHAPTERS = True            # build per-video chapters/timestamps (was gen
 # legibility + music polish), A/B'd against the current style. Ken Burns stays OFF
 # (AAP's own data: zoom dropped avg view 3.0min -> 1.21min).
 FAST_OPENING_CLIPS = 6            # first N images play shorter for early momentum (promoted from a local)
-FAST_OPENING_DURATION = 8        # seconds for those opening clips (control default; was a local)
-XFADE_DUR = 0.5                  # crossfade seconds (double-coupled to total_duration + chapter timeline)
-INTRO_DURATION_OVERRIDE = 4      # seconds of the branded intro.mp4 (None = all 16s); 2026-10: first photo at ~4s
-# Caption STYLE (now the channel standard: succinct text, large, pristine white
-# with a bold black outline — like the prestige reference channels).
-CAPTION_FONT_SCALE = 1.0         # extra multiplier on the (already enlarged) caption fonts
-CAPTION_OUTLINE_RATIO = 0.085    # black outline thickness as a fraction of font size (0 = none)
-CAPTION_BAR = False              # dark bar behind captions (False = clean outlined text, the new look)
-CAPTION_BOX_OPACITY = 0.55       # bar darkness IF CAPTION_BAR is True
-AUDIO_FADE_IN = 0.0              # gentle music fade-in at start (0.0 = current; only a fade-out existed)
+FAST_OPENING_DURATION = 7         # seconds for those opening clips (42s crisp visual hook)
+XFADE_DUR = 0.5                   # crossfade seconds (double-coupled to total_duration + chapter timeline)
+INTRO_DURATION_OVERRIDE = 4       # seconds of branded intro.mp4 (used only if LONGFORM_ENABLE_INTRO_VIDEO=True)
+# Caption STYLE (2026-12 TV legibility: crisp bold white sans-serif, clean dark
+# outline + soft translucent pill that fades out cleanly after 8s).
+CAPTION_FONT_SCALE = 1.0          # extra multiplier on the (already enlarged) caption fonts
+CAPTION_OUTLINE_RATIO = 0.085     # black outline thickness as a fraction of font size (0 = none)
+CAPTION_BAR = True                # subtle dark translucent backdrop behind captions (fades out with text)
+CAPTION_BOX_OPACITY = 0.45        # bar darkness IF CAPTION_BAR is True
+AUDIO_FADE_IN = 1.5               # gentle music fade-in at 0:00 (cold open)
 
 # === A/B EXPERIMENT (Phase B) — RETIRED 2026-07 ===
 # Superseded by the relaunch format change (12s/photo is now the baseline and
@@ -340,7 +337,17 @@ os.makedirs(TEMP_FOLDER, exist_ok=True)
 # sit-down. The old SGT offsets had long-form going live at 3 AM Eastern.
 PUBLISH_TZ = "America/New_York"
 SHORT_SLOTS_ET = ["08:00", "12:00", "15:00", "20:00"]   # extra shorts step +3h
-LONGFORM_SLOT_ET = "17:00"                               # evening TV viewing
+LONGFORM_SLOT_ET = "14:00"                               # 2 PM ET = peak Studio viewer window (12-6 PM ET)
+
+# === ADS-ON REVIEW QUEUE (2026-12) ===
+# YouTube Data API v3 uploads default to Monetization=Off. Every scheduled
+# long-form upload is logged to seed_data/monetization_queue.json with direct
+# Studio links and pre-vetted ad-safety status; GitHub Actions surfaces a
+# rolling review queue and alerts when any unverified video is <= ADS_ALERT_DAYS
+# from publishing.
+STUDIO_CHANNEL_ID = "UC53sK8IiI5j8EfSaELsGDag"
+ADS_ALERT_DAYS = 5
+MONETIZATION_QUEUE_FILE = os.path.join(DATA_FOLDER, "monetization_queue.json")
 
 # End-card question on each short's final clip (headline, subline). Warm,
 # inviting, no assumptions about the viewer's age or the star's gender.
@@ -416,13 +423,13 @@ SHORT_HISTORY_PROMPTS = [          # end-card questions (no apostrophes or colon
     ("Who did we miss?", "Name a star below"),
     ("Remember these faces?", "Share a memory below"),
 ]
-LONGFORM_CHRONOLOGICAL = True      # photos run oldest to newest (star block first)
-LONGFORM_ERA_CARDS = True          # a chapter card at each new era
-LONGFORM_SERIF_CAPTIONS = True     # long-form captions in the vintage serif too
-LONGFORM_THEME_RATE = 0.35         # share of long-form days told as a life-moments theme
+LONGFORM_CHRONOLOGICAL = False     # 2026-12: peak-first glamour ordering (1945-79 first, never 1920s at 1:00)
+LONGFORM_ERA_CARDS = False         # 2026-12: no mid-video text walls interrupting TV flow
+LONGFORM_SERIF_CAPTIONS = False    # 2026-12: crisp bold sans-serif for 10-ft TV readability
+LONGFORM_THEME_RATE = 0.25         # share of long-form days told as a life-moments theme
                                    # (screen couples, bathing beauties) when the pool can fill it
-ERA_CARD_DURATION = 6              # seconds per chapter card
-LONGFORM_HISTORY_EVERY = 8         # a "That year, ..." line on about 1 photo in 8
+ERA_CARD_DURATION = 6              # seconds per chapter card (when LONGFORM_ERA_CARDS=True)
+LONGFORM_HISTORY_EVERY = 0         # 2026-12: OFF — removes unrelated year trivia ("Disneyland opened")
 PLAYLIST_BACKFILL_PER_RUN = 4      # past videos added to empty star playlists per run (50 quota each)
 STATS_SNAPSHOT = True              # daily read-only stats of recent uploads -> seed_data/stats/
 TUNER_ENABLED = True               # analytics.collect() + tuner.update() before each daily run;
@@ -461,8 +468,9 @@ def _italic_font():
     return hits[0] if hits else SERIF_FONT_FILE
 
 
-# Long-form captions: a bold italic serif (P052 = Palatino design).
-LONGFORM_CAPTION_FONT = _italic_font()
+# Long-form captions: bold upright serif when LONGFORM_SERIF_CAPTIONS=True,
+# or crisp bold sans-serif (CAPTION_FONT_FILE) when False.
+LONGFORM_CAPTION_FONT = SERIF_FONT_FILE if LONGFORM_SERIF_CAPTIONS else CAPTION_FONT_FILE
 SERIF_FONT_REGULAR = _first_font([
     '/usr/share/fonts/opentype/urw-base35/P052-Roman.otf',
     '/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf',

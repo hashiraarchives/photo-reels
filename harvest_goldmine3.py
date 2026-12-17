@@ -98,6 +98,11 @@ _HOLLYWOOD_STARS = [
     "Victor Mature", "Dana Andrews", "Van Johnson", "Randolph Scott", "Joel McCrea",
     "Fred MacMurray", "Ray Milland", "Audie Murphy", "Jeff Chandler", "Cornel Wilde",
     "Clint Walker", "James Garner", "Richard Widmark", "Sterling Hayden", "Robert Ryan",
+    # 2026-12 fourth wave: 1960s-1970s peak lived-nostalgia icons (65+ audience youth)
+    "Farrah Fawcett", "Jaclyn Smith", "Jane Seymour", "Lynda Carter",
+    "Catherine Deneuve", "Sharon Tate", "Faye Dunaway", "Goldie Hawn",
+    "Candice Bergen", "Jane Fonda", "Ali MacGraw", "Peggy Lipton",
+    "Clint Eastwood", "Robert Redford", "Sean Connery",
 ]
 SEED_CATEGORIES = (
     [f"Category:{s}" for s in _HOLLYWOOD_STARS] + [

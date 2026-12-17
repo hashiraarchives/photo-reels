@@ -744,13 +744,102 @@ def add_poster_text(path: str, headline: str, sub: str = '') -> None:
     img.save(path, 'JPEG', quality=95)
 
 
+def _smart_cover_crop(img: Image.Image, w: int, h: int, image_path: Optional[str] = None,
+                      top_bias: float = 0.14) -> Image.Image:
+    """Scale-to-cover then crop to w x h, using OpenCV face detection when
+    available so faces land cleanly in the upper third with guaranteed headroom
+    (never clipping skulls/hairlines on 16:9 TV thumbnails)."""
+    ow, oh = img.size
+    scale = max(w / ow, h / oh)
+    nw, nh = int(round(ow * scale)), int(round(oh * scale))
+    resized = img.resize((nw, nh), Image.LANCZOS)
+
+    left = (nw - w) // 2
+    top = int((nh - h) * top_bias)
+
+    if image_path and os.path.exists(image_path):
+        try:
+            faces = _faces(image_path)
+            if faces:
+                # _faces() runs on max-side=700 grayscale; map back to resized coords
+                det_scale = 700.0 / max(ow, oh) if max(ow, oh) > 700 else 1.0
+                to_resized = scale / det_scale
+                # Prefer largest prominent face in the upper 70% of the image
+                best_f = max(faces, key=lambda b: b[2] * b[3] * (1.2 if b[1] < (oh * det_scale * 0.55) else 0.8))
+                fx, fy, fw, fh = [v * to_resized for v in best_f]
+                # Give ~55% of face height as headroom above the face box (hair/hat)
+                desired_top = fy - fh * 0.55
+                top = int(max(0, min(nh - h, desired_top)))
+                if nw > w:
+                    desired_left = (fx + fw / 2.0) - (w / 2.0)
+                    left = int(max(0, min(nw - w, desired_left)))
+        except Exception:
+            pass
+
+    top = max(0, min(nh - h, top))
+    left = max(0, min(nw - w, left))
+    return resized.crop((left, top, left + w, top + h))
+
+
+def _is_true_color(path: str) -> bool:
+    """True when `path` is genuine color photography (not B&W or sepia-toned)."""
+    try:
+        with Image.open(path) as im:
+            rgb = im.convert('RGB')
+            rgb.thumbnail((256, 256))
+            return not _is_low_saturation(rgb) and not _is_toned_monochrome(rgb)
+    except Exception:
+        return False
+
+
+def _rank_hero_candidates(paths: List[str], hints: Optional[List[str]] = None,
+                          focus: str = '') -> List[Tuple[float, str, str]]:
+    """Rank clean thumbnail candidates for 55-inch TV stopping power:
+    real vivid color + high warmth/glamour + clear face + clean framing,
+    vetoing print-matter, drawings, minors, and unsafe frames."""
+    ranked: List[Tuple[float, str, str]] = []
+    fl = (focus or '').strip().lower()
+    fl_last = fl.split()[-1] if fl else ''
+    for i, p in enumerate(paths[:10]):
+        try:
+            if _looks_like_print_matter(p) or _looks_like_line_art(p):
+                continue
+            hint = (hints[i] if hints and i < len(hints) else '') or ''
+            key = ' '.join(hint.lower().split()[:2])
+            vision_bonus = 0.0
+            if getattr(config, 'GEMINI_API_KEY', None):
+                from gemini_generator import vision_check, vision_reject
+                res = vision_check(p)
+                if vision_reject(res):
+                    print(f"  thumbnail vision veto ({vision_reject(res)}): {os.path.basename(p)}")
+                    continue
+                if res:
+                    vision_bonus = (res.get('warmth', 5.0) * 0.35) + (res.get('quality', 5.0) * 0.25)
+            color_bonus = 2.2 if _is_true_color(p) else 0.0
+            intim = intimacy_score(p, hint) if getattr(config, 'THUMB_INTIMACY', True) else 0.0
+            fig_bonus = 1.0 if _FIGURE_HINT.search(hint) else 0.0
+            fscore = min(4.0, _frame_score(p))
+            with Image.open(p) as im:
+                ow, oh = im.size
+            aspect = oh / max(ow, 1)
+            # Moderate portraits & landscape glamour fill 16:9 TV tiles cleanly
+            aspect_bonus = 0.8 if aspect <= 1.45 else (-0.4 if aspect > 1.75 else 0.2)
+            star_bonus = 2.5 if (fl and (fl in hint.lower() or (fl_last and fl_last in hint.lower()))) else 0.0
+            total = star_bonus + color_bonus + vision_bonus + intim + fig_bonus + aspect_bonus + fscore
+            ranked.append((total, p, key))
+        except Exception:
+            continue
+    ranked.sort(key=lambda t: t[0], reverse=True)
+    return ranked
+
+
 def create_thumbnail(image_path: str, output_path: str,
                      title_text: str = None, text_color: str = '#F4D67A') -> str:
     """
-    Single FULL-FRAME subject thumbnail (the default since 2026-07: both
-    reference channels run one subject filling the whole frame, face + figure
-    visible — not split halves, not tight face crops). Feed it the ORIGINAL
-    photo, not the pillarboxed video canvas, so the subject truly fills 1280x720.
+    Single FULL-FRAME subject thumbnail using OpenCV face-aware smart crop
+    so faces sit cleanly in the upper third (2x larger on living-room TVs,
+    never clipping skulls/hairlines). Feed it the ORIGINAL photo, not the
+    pillarboxed video canvas.
     """
     THUMB_W, THUMB_H = 1280, 720
     with Image.open(image_path) as im:
@@ -758,17 +847,12 @@ def create_thumbnail(image_path: str, output_path: str,
         ow, oh = img.size
         aspect = oh / max(ow, 1)
         if aspect >= 1.45:
-            # Full-length pinup/gown shot: crop from just above the head so the
-            # 16:9 window shows head-to-waist (face AND figure), never a
-            # decapitated torso.
             bias = 0.05
         elif aspect >= 1.0:
-            # Chest-up portrait: keep the whole head in frame (0.34 clipped
-            # hairlines when the source is only slightly taller than wide).
-            bias = 0.13
+            bias = 0.12
         else:
-            bias = 0.40
-        img = _cover_crop(img, THUMB_W, THUMB_H, bias)
+            bias = 0.35
+        img = _smart_cover_crop(img, THUMB_W, THUMB_H, image_path=image_path, top_bias=bias)
         img = _grade(img, random.random() < getattr(config, 'THUMB_GREYSCALE_RATIO', 0.0))
         img = _apply_vignette(img)
         if getattr(config, 'THUMB_ENABLE_TEXT', False) and title_text:
@@ -917,13 +1001,17 @@ def create_split_thumbnail(image_paths: List[str], output_path: str) -> str:
                 bias = 0.22     # portrait: whole head + shoulders
             else:
                 bias = 0.42     # landscape: centre-ish
-            sub = _cover_crop(sub, half, THUMB_H, bias)
+            sub = _smart_cover_crop(sub, half, THUMB_H, image_path=p, top_bias=bias)
             sub = _grade(sub, greyscale)
             canvas.paste(sub, (i * half, 0))
     canvas = _apply_vignette(canvas)
-    # thin gold center divider
-    ImageDraw.Draw(canvas).rectangle([half - 4, 0, half + 4, THUMB_H], fill=_GOLD)
-    canvas = _apply_frame(canvas)
+    if getattr(config, 'THUMB_ENABLE_FRAME', False):
+        # thin gold center divider + outer brand frame
+        ImageDraw.Draw(canvas).rectangle([half - 4, 0, half + 4, THUMB_H], fill=_GOLD)
+        canvas = _apply_frame(canvas)
+    else:
+        # clean subtle dark hairline divider (borderless editorial look)
+        ImageDraw.Draw(canvas).rectangle([half - 2, 0, half + 2, THUMB_H], fill=(16, 14, 12))
     if getattr(config, 'THUMB_ENABLE_ARROW', False):
         canvas = _draw_curled_arrow(canvas)
     canvas.save(output_path, 'JPEG', quality=95)
@@ -983,33 +1071,36 @@ def generate_thumbnail_and_title(metadata_path: str) -> Dict:
                    if img.get('local_orig') and os.path.exists(img['local_orig'])]
     thumb_rendered = False
 
-    # 1) SINGLE full-frame subject from the best ORIGINAL photo (default).
+    # 1) SINGLE full-bleed hero from the best ORIGINAL photo (2026-12 default).
+    # Face-aware smart crop keeps heads clean while making faces 2x larger on TV.
+    # Ultra-narrow full-body shots (h/w > 1.75) smoothly fall back to a clean
+    # borderless 2-panel split so no figure gets awkwardly zoomed.
+    ranked_heroes: List[Tuple[float, str, str]] = []
     if not getattr(config, 'THUMB_SPLIT', False) and video_origs:
         try:
-            # Honour the upstream gating: prefer frames create_slideshow marked
-            # thumb_eligible (a named leading lady, solo, not a title card /
-            # trailer screenshot / scene). Only if none qualify do we fall back
-            # to every persisted frame. _frame_score then picks the best-LOOKING
-            # among the eligible ones — it ranks quality, not subject.
-            eligible = [img['local_orig'] for img in _with_paths
-                        if img.get('thumb_eligible')
-                        and img.get('local_orig') and os.path.exists(img['local_orig'])]
-            # 2026-10: never an ungated frame (a theatre crowd, line art and a
-            # child all shipped that way); no eligible frame -> curated pool.
-            pool = eligible
-            print(f"  Thumbnail pool: {len(eligible)} eligible / {len(video_origs)} persisted"
-                  f"{'' if eligible else ' — no leading-lady frame, using the curated pool'}")
+            eligible_imgs = [img for img in _with_paths
+                             if img.get('thumb_eligible')
+                             and img.get('local_orig') and os.path.exists(img['local_orig'])]
+            pool = [img['local_orig'] for img in eligible_imgs]
+            pool_hints = [(img.get('generated_caption') or img.get('image_filename') or '')
+                          for img in eligible_imgs]
+            print(f"  Thumbnail pool: {len(pool)} eligible / {len(video_origs)} persisted"
+                  f"{'' if pool else ' — no leading-lady frame, using the curated pool'}")
             if not pool:
                 raise ValueError("no eligible frame")
-            scored = []
-            for p in pool[:8]:
-                try:
-                    scored.append((_frame_score(p), p))
-                except Exception:
-                    continue
-            best = max(scored)[1] if scored else pool[0]
-            create_thumbnail(best, thumbnail_path, title_text=thumbnail_text, text_color=text_color)
-            print(f"  Full-frame thumbnail from original photo: {os.path.basename(best)}")
+            focus = (metadata.get('focus_star') or '').strip()
+            ranked_heroes = _rank_hero_candidates(pool, hints=pool_hints, focus=focus)
+            best = ranked_heroes[0][1] if ranked_heroes else pool[0]
+            with Image.open(best) as _im:
+                best_aspect = _im.size[1] / max(_im.size[0], 1)
+            if best_aspect > 1.75 and len(ranked_heroes) >= 2:
+                second = next((p for _, p, k in ranked_heroes[1:] if k != ranked_heroes[0][2]), ranked_heroes[1][1])
+                create_split_thumbnail([best, second], thumbnail_path)
+                print(f"  Borderless split thumbnail (tall hero {best_aspect:.2f}): "
+                      f"{[os.path.basename(best), os.path.basename(second)]}")
+            else:
+                create_thumbnail(best, thumbnail_path, title_text=thumbnail_text, text_color=text_color)
+                print(f"  Full-bleed smart-cropped hero thumbnail: {os.path.basename(best)}")
             thumb_rendered = True
         except Exception as e:
             print(f"  Full-frame thumbnail failed ({e}); falling back to split")
@@ -1103,18 +1194,38 @@ def generate_thumbnail_and_title(metadata_path: str) -> Dict:
         print("  Warning: No image available for thumbnail")
         thumbnail_path = None
 
-    # POSTER TEXT experiment (2026-11-28): every Vintage Visions, Retro
-    # Reflections and Old World Photos thumbnail carries big lettering; ours
-    # carried none. Run as a measured share (tuner.py weighs it by results).
+    # Save optional A/B/C Test & Compare thumbnail variants for YouTube Studio
+    thumb_variants: List[str] = []
+    if thumbnail_path and os.path.exists(thumbnail_path) and getattr(config, 'THUMB_SAVE_AB_VARIANTS', True):
+        try:
+            import shutil as _sh
+            va = os.path.join(output_dir, f"{base_name}_thumb_A.jpg")
+            _sh.copy(thumbnail_path, va)
+            thumb_variants.append(va)
+            if len(ranked_heroes) >= 2:
+                alt = next((p for _, p, k in ranked_heroes[1:] if k != ranked_heroes[0][2]), ranked_heroes[1][1])
+                vb = os.path.join(output_dir, f"{base_name}_thumb_B.jpg")
+                create_thumbnail(alt, vb, title_text=thumbnail_text, text_color=text_color)
+                thumb_variants.append(vb)
+                vc = os.path.join(output_dir, f"{base_name}_thumb_C.jpg")
+                create_split_thumbnail([ranked_heroes[0][1], alt], vc)
+                thumb_variants.append(vc)
+                print(f"  Saved {len(thumb_variants)} Studio Test & Compare thumbnail variants (A/B/C)")
+        except Exception as e:
+            print(f"  Thumbnail A/B variants skipped ({e})")
+
+    # POSTER TEXT (2026-12): disabled when config.THUMB_POSTER_RATE <= 0 so stale
+    # tuning.json does not re-enable text banners over clean TV hero thumbnails.
     poster = False
     if thumbnail_path:
         rate = float(getattr(config, 'THUMB_POSTER_RATE', 0.0))
-        try:
-            import tuner
-            rate = float(tuner.load().get('thumb_poster_rate', rate))
-        except Exception:
-            pass
-        poster = random.random() < rate
+        if rate > 0:
+            try:
+                import tuner
+                rate = float(tuner.load().get('thumb_poster_rate', rate))
+            except Exception:
+                pass
+        poster = rate > 0 and random.random() < rate
         if poster:
             try:
                 head, sub = poster_text(metadata, title)
@@ -1127,6 +1238,7 @@ def generate_thumbnail_and_title(metadata_path: str) -> Dict:
     result = {
         'title': title,
         'thumbnail_path': thumbnail_path,
+        'thumbnail_variants': thumb_variants,
         'thumb_poster': poster,
         'names_found': names,
         'source': gemini_result['source'] if gemini_result else 'template',

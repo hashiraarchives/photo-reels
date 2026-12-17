@@ -535,15 +535,7 @@ if __name__ == "__main__":
         n_shorts = max(0, int(getattr(config, 'SHORTS_PER_DAY', 3)))
         n_long = max(0, int(getattr(config, 'LONGFORM_PER_DAY', 1)))
 
-        # COST GATE (2026-09). GitHub Actions bills private-repo minutes past
-        # 2000/mo, and one long-form render is ~50 min of ffmpeg on a runner —
-        # 1500 min/mo on its own, i.e. the whole free allowance for the format
-        # the channel has *de*prioritised. Run it every Nth day instead, keyed
-        # on the ordinal date so the cadence survives across runs with no state.
         every_n = max(1, int(getattr(config, 'LONGFORM_EVERY_N_DAYS', 1)))
-        if n_long and every_n > 1 and today.toordinal() % every_n != 0:
-            logger.info(f"Long-form skipped today (cadence: 1 in {every_n} days)")
-            n_long = 0
 
         # Publish slots are defined in US Eastern (DST-aware): the audience is
         # retired US men. Everything lands on the NEXT Eastern day, which keeps
@@ -624,15 +616,16 @@ if __name__ == "__main__":
                 logger.warning(f"Short {i + 1} failed; continuing")
 
         # LONG-FORM LEAD TIME (owner, 2026-12-04): keep long videos scheduled
-        # up to LONGFORM_LEAD_DAYS ahead, so the owner can review a week or two
-        # of them in Studio at once. Each run fills the NEAREST empty days;
-        # while the window has gaps it makes up to LONGFORM_CATCHUP_PER_RUN
-        # extra ones, stopping cleanly when YouTube's daily upload quota runs out.
+        # up to LONGFORM_LEAD_DAYS ahead at the configured cadence (every_n days),
+        # so the owner can review a week or two of them in Studio at once.
         import youtube_uploader as yu
         lead = max(1, int(getattr(config, 'LONGFORM_LEAD_DAYS', 1)))
         have = yu.scheduled_long_days()
-        free = [pub_day + timedelta(days=k) for k in range(lead)
-                if (pub_day + timedelta(days=k)).isoformat() not in have]
+        cadence_days = [
+            pub_day + timedelta(days=k) for k in range(lead)
+            if every_n == 1 or (pub_day + timedelta(days=k)).toordinal() % every_n == 0
+        ]
+        free = [d for d in cadence_days if d.isoformat() not in have]
         if batch:
             targets = free[:batch]
         elif n_long:
@@ -640,7 +633,8 @@ if __name__ == "__main__":
         else:
             targets = []
         need_long = 1 if (n_long and not batch and pub_day in targets) else 0
-        logger.info(f"Long-form: {lead - len(free)}/{lead} days ahead already scheduled; "
+        logger.info(f"Long-form (every {every_n}d): {len(cadence_days) - len(free)}/{len(cadence_days)} "
+                    f"cadence slots in next {lead}d scheduled; "
                     f"making {len(targets)} now ({', '.join(d.isoformat() for d in targets) or 'none'})")
         ok_long = 0
         made_tomorrow = False
@@ -674,19 +668,23 @@ if __name__ == "__main__":
             except Exception as e:
                 logger.warning(f"Playlist backfill skipped: {e}")
 
-        if (ok_short or ok_long) and not batch:
+        if not batch and (ok_short or ok_long or (n_shorts == 0 and not targets)):
             with open(ledger_path, 'w', encoding='utf-8') as f:
                 json.dump({'last_pub_day': pub_day.isoformat(),
                            'shorts': ok_short, 'longform': ok_long}, f)
 
+        # Keep the Ads-On review queue synced even on days with 0 new uploads
+        try:
+            import monetization_queue as mq
+            mq.sync_from_upload_log()
+        except Exception as e:
+            logger.warning(f"Monetization queue sync skipped: {e}")
+
         logger.info(f"Daily run complete: {ok_short}/{n_shorts} shorts, "
                     f"{ok_long}/{len(targets)} long-form")
-        # Fail the job on ANY miss. Exiting 0 when one video succeeded is how
-        # five weeks of "0/3 shorts" stayed a green check. A red run makes
-        # GitHub email the owner; pool state is still persisted (if: always()).
-        # Catch-up videos stopped by the quota are not failures; tomorrow's
-        # video (when it was due) and every short are.
-        long_ok = (made_tomorrow or not need_long) if not batch else ok_long > 0
+        # Fail the job on ANY miss. Catch-up videos stopped by quota are not
+        # failures; tomorrow's video (when due) and every requested short are.
+        long_ok = (made_tomorrow or not need_long) if not batch else (ok_long > 0 or not targets)
         sys.exit(0 if (ok_short == n_shorts and long_ok) else 1)
 
     elif args.once:

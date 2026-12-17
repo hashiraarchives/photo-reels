@@ -154,8 +154,17 @@ KNOWN_STARS = {
     'judy garland', 'fred astaire', 'gene kelly', 'frank sinatra',
     'dean martin', 'sammy davis', 'tony curtis', 'jack lemmon',
     'steve mcqueen', 'sean connery', 'peter o\'toole', 'richard burton',
+    'clint eastwood', 'robert redford',
     'bettie page', 'teresa wright', 'glenda farrell', 'mary miles minter',
     'bebe daniels', 'boris karloff',
+    'ann-margret', 'barbara eden', 'tina louise', 'angie dickinson',
+    'julie newmar', 'mamie van doren', 'ursula andress', 'claudia cardinale',
+    'elke sommer', 'jill st. john', 'stella stevens', 'gina lollobrigida',
+    'anita ekberg', 'dorothy dandridge', 'lena horne', 'catherine deneuve',
+    'farrah fawcett', 'jaclyn smith', 'jane seymour', 'lynda carter',
+    'sharon tate', 'faye dunaway', 'goldie hawn', 'candice bergen',
+    'jane fonda', 'ali macgraw', 'peggy lipton', 'joan collins',
+    'julie london', 'shirley maclaine', 'eva marie saint',
 }
 
 # The channel's audience is overwhelmingly men 65+ who came for glamorous
@@ -187,6 +196,14 @@ LEADING_LADIES = {
     # titled itself "Shirley Temple in 1937").
     'constance bennett', 'miriam hopkins', 'sylvia sidney', 'alice faye',
     'betty hutton', 'eleanor powell', 'joan bennett',
+    'ann-margret', 'barbara eden', 'tina louise', 'angie dickinson',
+    'julie newmar', 'mamie van doren', 'ursula andress', 'claudia cardinale',
+    'elke sommer', 'jill st. john', 'stella stevens', 'dorothy dandridge',
+    'lena horne', 'catherine deneuve', 'farrah fawcett', 'jaclyn smith',
+    'jane seymour', 'lynda carter', 'sharon tate', 'faye dunaway',
+    'goldie hawn', 'candice bergen', 'jane fonda', 'ali macgraw',
+    'peggy lipton', 'joan collins', 'julie london', 'shirley maclaine',
+    'eva marie saint',
 }
 
 # Movie titles and other capitalized phrases that the old name-extraction regex
@@ -260,7 +277,7 @@ def extract_subject_from_metadata(metadata: Dict) -> str:
     return "Classic Hollywood Stars"
 
 
-_YEAR_RE = re.compile(r'\b(18[5-9]\d|19[0-8]\d)\b')
+_YEAR_RE = re.compile(r'\b(18[5-9]\d|19[0-9]\d)\b')
 
 
 def _video_seed(metadata: Dict) -> int:
@@ -288,7 +305,7 @@ def extract_top_stars(metadata: Dict, n: int = 3) -> List[tuple]:
 
 
 def extract_decade_range(metadata: Dict) -> str:
-    """Derive a varied decade label like '(1930s-1960s)' from caption/filename years."""
+    """Derive a varied decade label like '(1940s-1970s)' from caption/filename years."""
     years = []
     for image in metadata.get('images', []):
         for field in ('generated_caption', 'title', 'image_filename', 'date'):
@@ -297,15 +314,28 @@ def extract_decade_range(metadata: Dict) -> str:
                 years.append(int(m.group(1)))
                 break
     if not years:
-        return "(1930s-1960s)"
-    # Trim the tails: one stray 1905 caption turned a 1940s-50s video into
-    # "(1900s-1980s)", which reads as unfocused. Competitor titles that carry
-    # a tight range, e.g. "(1940s-60s)", ran 1.12x their channel median.
+        return "(1940s-1970s)"
+    # Trim the tails: one stray 1915 caption shouldn't drag a 1940s-70s video
+    # down to "(1910s-1970s)".
     years.sort()
     if len(years) >= 10:
-        k = max(1, len(years) // 10)
+        k = max(1, len(years) // 8)
         years = years[k:-k]
-    lo_d, hi_d = (min(years) // 10) * 10, (max(years) // 10) * 10
+    lo_y, hi_y = min(years), max(years)
+    # Never print an impossible decade before a focus star's own career (e.g.
+    # Sophia Loren born 1934 -> never "(1920s-1960s)").
+    focus = (metadata.get('focus_star') or '').strip()
+    if focus:
+        try:
+            import star_data as sd
+            info = sd.STAR_INFO.get(focus.lower())
+            if info:
+                min_plausible = info[1] + 16
+                if lo_y < min_plausible <= hi_y:
+                    lo_y = min_plausible
+        except Exception:
+            pass
+    lo_d, hi_d = (lo_y // 10) * 10, (hi_y // 10) * 10
     return f"({lo_d}s)" if lo_d == hi_d else f"({lo_d}s-{hi_d}s)"
 
 
@@ -520,72 +550,96 @@ def build_fallback_title(metadata: Dict) -> str:
     eras = metadata.get('eras') or []
     female = not any(__import__('star_data').likely_male(n) for n in names[:3])
     who = "Hollywood's Leading Ladies" if female else "Hollywood's Greatest Stars"
+    # 2026-12: Expanded 30+ template pool built around proven high-CTR cultural
+    # angles ("Natural Beauty Before Filters" ran 4.25x median views on competitor
+    # data; "Remember / Youth / Not Like This" dominated all-time top hits) while
+    # staying 100% dignified and advertiser-safe.
+    natural_beauty_templates = [
+        f"When Hollywood Beauty Needed Zero Filters: Rare Unretouched Photos {decade}",
+        f"Real Natural Beauty Before Filters: Rare Archive Photos {decade}",
+        f"Effortless Elegance Caught on Film: Unseen Portraits of {who} {decade}",
+        f"Before Botox and Filters: Pure Natural Beauty of Classic Hollywood {decade}",
+        f"Unfiltered Glamour of a Golden Era: Rare Archive Photos {decade}",
+        f"Timeless Natural Beauty Caught on Film: Rare Vintage Portraits {decade}",
+        f"When Screen Glamour Was Effortless: Unretouched Archive Photos {decade}",
+        f"Not Staged, Not Filtered: Rare Vintage Portraits of {who} {decade}",
+    ]
+    nostalgia_templates = [
+        f"You Remember Them—But Not Like This: Rare Vintage Portraits {decade}",
+        f"The Faces That Shaped a Generation: Classic Hollywood Icons {decade}",
+        f"Remember the Stars Who Defined Your Youth? Rare Archive Photos {decade}",
+        f"One Look Takes You Straight Back: Rare Portraits of {who} {decade}",
+        f"Rare Photos That Bring Classic Hollywood Right Back to Life {decade}",
+        f"When Stars Were Truly Stars: Unforgettable Vintage Portraits {decade}",
+        f"Before the World Changed: Rare Photos of Classic Hollywood {decade}",
+        f"The Glamour Shots That Made Classic Hollywood Unforgettable {decade}",
+        f"Step Back Into Cinema's Most Elegant Years: Rare Portraits {decade}",
+        f"Rarely Seen Portraits From Hollywood's Private Archives {decade}",
+        f"The Classic Hollywood Photos Collectors Still Hunt For {decade}",
+        f"Forgotten Frames, Unforgettable Faces: Classic Hollywood {decade}",
+    ]
     history_templates = [
         f"Hollywood Glamour Through the Decades - Rare Photos {decade}",
-        f"A Walk Through Hollywood History in Rare Photos {decade}",
-        f"How Hollywood Glamour Changed, Decade by Decade {decade}",
+        f"How Classic Hollywood Style Evolved, Decade by Decade {decade}",
     ]
     if any(e in eras for e in ('birth', 'silent')) and any(
             e in eras for e in ('golden', 'war', 'postwar', 'widescreen', 'sixties')):
         history_templates.insert(0, f"From Silent Films to Technicolor: {who} {decade}")
-    templates = history_templates + [
-        f"Rare Photos That Take You Straight Back to Hollywood's Golden Age {decade}",
-        f"One Look and You're Back: Rare Portraits of Old Hollywood's Leading Ladies {decade}",
-        f"The Stars Your Parents Swooned Over - Rare Vintage Photos {decade}",
-        f"Remember When Hollywood Looked Like This? Rare Glamour Photos {decade}",
-        f"Old Hollywood the Way You Remember It - Rare Portraits {decade}",
-        f"The Golden Age Photos Collectors Hunt For {decade}",
-        f"The Glamour Shots That Made Old Hollywood Unforgettable {decade}",
-    ]
-    # Mixed days name the faces inside (2026-11-16): two real names make each
-    # day's title different from yesterday's and give search something to
-    # find. Only stars with 3+ photos in THIS video, so the title is kept.
+    templates = natural_beauty_templates + nostalgia_templates + history_templates
+    # Mixed days can name two real faces inside (3+ photos each) for variety & search.
     featured = [n for n, c in extract_top_stars(metadata, n=6) if c >= 3]
     if not lead and len(featured) >= 2:
         a, b = featured[0], featured[1]
-        history_templates = [
-            f"{a}, {b} and the Stars of Old Hollywood - Rare Photos {decade}",
-            f"From {a} to {b}: Hollywood Glamour in Rare Photos {decade}",
-            f"{a}, {b} and More: Rare Photos That Take You Back {decade}",
-            f"Remember {a} and {b}? Rare Photos of Hollywood's Golden Age {decade}",
-        ] + history_templates
-        templates = history_templates + templates[len(history_templates) - 4:]
-    # Icons & everyday life (2026-11-28): the framing on Vintage Visions'
-    # biggest videos, used only when real everyday photos are in this one.
+        featured_templates = [
+            f"{a}, {b} & the Icons Who Defined Classic Glamour {decade}",
+            f"From {a} to {b}: Unfiltered Hollywood Beauty in Rare Photos {decade}",
+            f"{a}, {b} and More: Rare Portraits That Take You Straight Back {decade}",
+            f"Remember {a} and {b}? Rare Candid & Studio Photos {decade}",
+        ]
+        templates = featured_templates + templates
     imgs = metadata.get('images', [])
     if imgs and sum(1 for i in imgs if i.get('everyday')) >= 0.15 * len(imgs):
         templates = [
-            f"Hollywood Icons & Everyday Life: Rare Vintage Photos {decade}",
-            f"Hollywood Glamour and Everyday America in Rare Photos {decade}",
-            f"Stars and Everyday Americans: Rare Color and Archive Photos {decade}",
-            f"How America Really Looked: Hollywood Icons & Everyday Life {decade}",
+            f"Natural Beauty & Everyday Life: Rare Vintage Archive Photos {decade}",
+            f"Classic Icons & Real America: Unseen Vintage Photos {decade}",
+            f"Hollywood Glamour Meets Everyday Life in Rare Archive Photos {decade}",
+            f"How America Really Looked: Stars & Everyday Moments {decade}",
         ] + templates
     if _has_candid(metadata):
         templates = [
-            f"Old Hollywood Off Camera: Rare Candid Photos That Take You Back {decade}",
-            f"Caught Off Guard: Rare Unposed Photos of Golden Age Stars {decade}",
-            f"When the Studio Cameras Stopped Rolling - Rare Candid Photos {decade}",
+            f"When the Cameras Stopped Rolling: Rare Candid Hollywood Photos {decade}",
+            f"Caught Off Guard: Rare Unposed Moments of Classic Stars {decade}",
+            f"Behind the Curtain: Rare Candid Photos of Hollywood Legends {decade}",
+            f"Unposed & Unfiltered: Classic Hollywood Stars Off Camera {decade}",
         ] + templates
     star_templates: List[str] = []
     if lead and allow_names:
-        # Star episode: the searchable NAME leads. Generic hooks are the weaker
-        # register on this channel's own data (median 233 vs 380). These are
-        # tried BEFORE the generic set - simply prepending them was not enough,
-        # because the seeded rotation below would skip straight past them.
         import star_data as sd
         pos = {'m': 'His', 'f': 'Her'}.get(sd.star_gender(names[0]) or '', 'Their')
         sy = _star_span(metadata, names[0])
-        star_templates = [
-            f"{names[0]} Through the Years: Rare Photos {sy or decade}",
-            f"The Life and Times of {names[0]} in Rare Photos {sy or decade}",
-            f"Remember {names[0]}? Rare Photos That Take You Right Back {decade}",
-            f"{names[0]} at the Height of {pos} Fame - Rare Vintage Photos {decade}",
-            f"The {names[0]} Photos Collectors Hunt For {decade}",
-            f"One Look and You're Back: Rare Photos of {names[0]} {decade}",
-            f"They Don't Make Them Like {names[0]} Anymore - Rare Photos {decade}",
-        ]
-        if _has_candid(metadata):
-            star_templates.insert(0, f"{names[0]} Off Camera - Rare Candid Photos {decade}")
+        star_share = float(metadata.get('focus_star_share', 0.0) or 0.0)
+        # Honest packaging: if the focus star is <45% of the video, title it as
+        # a star-anchored ensemble so viewers never feel bait-and-switched when
+        # other era icons appear!
+        if 0.0 < star_share < 0.45:
+            lead_pair = f"{names[0]}, {names[1]}" if len(names) >= 2 and names[1] != names[0] else names[0]
+            star_templates = [
+                f"{lead_pair} & the Legends of Classic Hollywood {decade}",
+                f"Featuring {names[0]}: Unfiltered Classic Hollywood Glamour {decade}",
+                f"{names[0]} and the Stars Who Defined an Era - Rare Photos {decade}",
+                f"Natural Beauty of an Era: {names[0]} & Classic Icons {decade}",
+            ]
+        else:
+            star_templates = [
+                f"{names[0]} Through the Years: Rare Unretouched Photos {sy or decade}",
+                f"{names[0]} Before Filters: Rare Glamour & Candid Portraits {sy or decade}",
+                f"Remember {names[0]}? Rare Photos That Take You Right Back {sy or decade}",
+                f"{names[0]} at the Height of {pos} Fame - Rare Archive Photos {sy or decade}",
+                f"The {names[0]} Photos Collectors Still Hunt For {sy or decade}",
+                f"They Truly Don't Make Them Like {names[0]} Anymore {sy or decade}",
+            ]
+            if _has_candid(metadata):
+                star_templates.insert(0, f"{names[0]} Off Camera: Rare Candid Photos {sy or decade}")
     # Prefer templates that fit cleanly (leave room for the optional emoji),
     # so the title never gets ellipsized mid-phrase.
     seed = _video_seed(metadata)
@@ -699,28 +753,26 @@ def build_chapters(metadata: Dict) -> List[str]:
 # Owner-provided evergreen channel block (replaces the old boilerplate + the
 # Wikimedia attribution line). Used verbatim as the description footer.
 CHANNEL_EVERGREEN = """🎬 Welcome to Actress, Actor, and Pinups
-Step into the golden age of Hollywood — where glamour, mystery, and timeless beauty defined an era.
+Step into the golden age of Hollywood — where glamour, elegance, and natural timeless beauty defined an era.
 
-Travel back in time through a stunning archive of vintage actresses, legendary actors, and iconic pinup stars, captured in rare high-quality photos from the 1900s to the 1970s. From the silent film era to the golden age of cinema, we bring forgotten legends and classic icons back to life — in both original black-and-white and beautifully colorized photo restorations.
+Travel back in time through a curated archive of classic actresses, legendary leading men, and iconic pinup stars, captured in rare photographs from the 1930s to the 1980s. From studio portraits to candid behind-the-scenes frames, we preserve cinema's most memorable faces in crisp original black-and-white and authentic vintage color.
 
 ✨ What You'll Discover on This Channel:
-📸 Rare portraits and candid behind-the-scenes photos
-🎞️ Colorized classics of Hollywood’s golden generation
-📸 Iconic pinup photography from the 1940s–1960s
-🎞️ Forgotten stars and the fascinating stories behind them
-📸 Curated slideshows and reels set to nostalgic soundtracks
+📸 Rare studio portraits and candid behind-the-scenes photos
+🎞️ Authentic vintage photography from Hollywood's classic decades
+📸 Iconic glamour and pinup photography from the 1940s–1970s
+🎞️ Unforgettable stars and the moments that made them legends
+📸 Relaxing full-length photo collections set to nostalgic music
 
-Whether you're a fan of Old Hollywood glamour, a lover of retro photography, or drawn to the nostalgia of vintage beauty, this channel is your personal time machine to the most elegant decades in film history.
+💫 Subscribe for Curated Vintage Collections Featuring:
+👑 Marilyn Monroe • Audrey Hepburn • Grace Kelly • Sophia Loren
+👑 Brigitte Bardot • Raquel Welch • Elizabeth Taylor • Cary Grant
+👑 Rita Hayworth • Ava Gardner • Natalie Wood • and many more
 
-💫 Subscribe for Daily Vintage Content Featuring:
-👑 Marilyn Monroe • Audrey Hepburn • Grace Kelly • James Dean
-👑 Brigitte Bardot • Bettie Page • Elizabeth Taylor • Cary Grant
-👑 Rita Hayworth • Sophia Loren • Jane Russell • and many more
-
-📸 New videos every day | Curated with passion | 100% Authentic Vintage Vibes
+📸 New curated collections every week | 100% Authentic Archival Photography
 🔗 Explore the archive: https://www.youtube.com/@actressactorandpinups
 
-#OldHollywood #VintageActresses #PinupGirls #ClassicCinema #RetroPhotography #ColorizedPhotos #HollywoodHistory #FilmIcons #MarilynMonroe #TimelessBeauty #VintageVibes #GoldenAgeOfHollywood #Actress #Actor #Pinups"""
+#OldHollywood #VintageActresses #ClassicHollywood #PinupGirls #ClassicCinema #RetroPhotography #HollywoodHistory #FilmIcons #MarilynMonroe #TimelessBeauty #NaturalBeauty #GoldenAgeOfHollywood #Actress #Actor #Pinups"""
 
 
 def _short_history_section(metadata: Dict, focus: str) -> str:
@@ -862,6 +914,9 @@ def build_description(metadata: Dict, title: str = "") -> str:
         parts += [roll_line, ""]
     if quote_line:
         parts += [quote_line, ""]
+    chapters = build_chapters(metadata)
+    if chapters:
+        parts += ["🎞️ Featured Moments"] + chapters + [""]
     history = _short_history_section(metadata, focus)
     if history:
         parts += [history, ""]
@@ -1064,6 +1119,17 @@ def upload_video(
         record_title(title)
         record_title_history(video_id, title)
         log_upload(video_id, title, schedule_time, is_short, star, log_info)
+        if not is_short and schedule_time:
+            try:
+                import monetization_queue as mq
+                mq.record_scheduled_upload(
+                    video_id=video_id,
+                    title=title,
+                    publish_at=schedule_time,
+                    ad_safety_audit=(log_info or {}).get('ad_safety_audit'),
+                )
+            except Exception as e:
+                print(f"  Monetization queue record skipped: {e}")
 
         # Upload thumbnail if provided
         if thumbnail_path and os.path.exists(thumbnail_path):
@@ -1154,12 +1220,13 @@ def upload_from_metadata(metadata_path: str, privacy: str = None,
         schedule_time=schedule_time,
         thumbnail_path=thumbnail_path,
         star=(metadata.get('focus_star') or '').strip(),
-        log_info={'format': 'history' if metadata.get('eras') else 'slideshow',
+        log_info={'format': 'peak-glamour' if not metadata.get('eras') else 'history',
                   'theme_key': metadata.get('theme_key') or '',
                   'thumb_poster': bool(metadata.get('thumb_poster')),
                   'everyday': sum(1 for i in metadata.get('images', []) if i.get('everyday')),
                   'eras': metadata.get('eras') or [],
-                  'images': metadata.get('image_count')},
+                  'images': metadata.get('image_count'),
+                  'ad_safety_audit': metadata.get('ad_safety_audit') or {}},
     )
 
 

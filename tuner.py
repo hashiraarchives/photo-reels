@@ -232,10 +232,13 @@ def update() -> Dict:
     # poster-text thumbnails vs plain: start from the configured share and
     # move it with the measured difference (kept inside 0.2-0.9 so both
     # styles keep being tested)
-    base_poster = float(getattr(config, 'THUMB_POSTER_RATE', 0.6))
-    if 'long:thumb:poster' in samples and 'long:thumb:plain' in samples:
-        base_poster += 0.6 * (score['long:thumb:poster'] - score['long:thumb:plain'])
-    poster_rate = round(min(0.9, max(0.2, base_poster)), 2)
+    base_poster = float(getattr(config, 'THUMB_POSTER_RATE', 0.0))
+    if base_poster <= 0:
+        poster_rate = 0.0
+    else:
+        if 'long:thumb:poster' in samples and 'long:thumb:plain' in samples:
+            base_poster += 0.6 * (score['long:thumb:poster'] - score['long:thumb:plain'])
+        poster_rate = round(min(0.9, max(0.2, base_poster)), 2)
     today = datetime.utcnow().strftime('%Y-%m-%d')
     breakouts = [b for b in breakouts if b['until'] >= today]
 
