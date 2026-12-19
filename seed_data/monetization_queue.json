@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17T10:03Z",
+  "updated": "2026-12-19T01:12Z",
   "videos": {
     "1y7fMp9dOeU": {
       "ad_safety_audit": {
@@ -144,6 +144,28 @@
       "title": "Rare Photos That Take You Straight Back to Hollywood's Golden Age (1920s-1960s)",
       "uploaded_at": "2026-12-09T06:59Z",
       "video_id": "WwVrTjkT4I4"
+    },
+    "e-p-TTb8DZQ": {
+      "ad_safety_audit": {
+        "border_trim": true,
+        "contains_synthetic_media": false,
+        "made_for_kids": false,
+        "policy_safe": true,
+        "print_matter_veto": true,
+        "public_domain_pool": true,
+        "total_clips": 95,
+        "vetted_openers": 0,
+        "vision_checked": 0,
+        "vision_rejected": 0
+      },
+      "ads_enabled": false,
+      "ads_enabled_at": "",
+      "last_alerted_at": "",
+      "publish_at": "2027-01-01T19:00Z",
+      "studio_monetization_url": "https://studio.youtube.com/video/e-p-TTb8DZQ/monetization",
+      "title": "The Classic Hollywood Photos Collectors Still Hunt For (1930s-1960s)",
+      "uploaded_at": "2026-12-19T01:12Z",
+      "video_id": "e-p-TTb8DZQ"
     },
     "iG3pIo-uNzE": {
       "ad_safety_audit": {
