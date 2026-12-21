@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-19T01:12Z",
+  "updated": "2026-12-21T01:05Z",
   "videos": {
     "1y7fMp9dOeU": {
       "ad_safety_audit": {
@@ -198,6 +198,28 @@
       "title": "How America Really Looked: Hollywood Icons & Everyday Life (1920s-1950s)",
       "uploaded_at": "2026-12-08T08:32Z",
       "video_id": "mDbpabfV5h8"
+    },
+    "ntFDN77wEGU": {
+      "ad_safety_audit": {
+        "border_trim": true,
+        "contains_synthetic_media": false,
+        "made_for_kids": false,
+        "policy_safe": true,
+        "print_matter_veto": true,
+        "public_domain_pool": true,
+        "total_clips": 95,
+        "vetted_openers": 0,
+        "vision_checked": 0,
+        "vision_rejected": 0
+      },
+      "ads_enabled": false,
+      "ads_enabled_at": "",
+      "last_alerted_at": "",
+      "publish_at": "2027-01-03T19:00Z",
+      "studio_monetization_url": "https://studio.youtube.com/video/ntFDN77wEGU/monetization",
+      "title": "When Hollywood Beauty Needed Zero Filters: Rare Unretouched Photos (1930s-1970s)",
+      "uploaded_at": "2026-12-21T01:05Z",
+      "video_id": "ntFDN77wEGU"
     },
     "oezJsU5vqd4": {
       "ad_safety_audit": {
