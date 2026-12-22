@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-21T01:05Z",
+  "updated": "2026-12-22T12:56Z",
   "videos": {
     "1y7fMp9dOeU": {
       "ad_safety_audit": {
@@ -8,8 +8,8 @@
         "policy_safe": true,
         "public_domain_pool": true
       },
-      "ads_enabled": false,
-      "ads_enabled_at": "",
+      "ads_enabled": true,
+      "ads_enabled_at": "2026-12-22T12:56Z",
       "last_alerted_at": "",
       "publish_at": "2026-12-28T22:00Z",
       "studio_monetization_url": "https://studio.youtube.com/video/1y7fMp9dOeU/monetization",
@@ -24,8 +24,8 @@
         "policy_safe": true,
         "public_domain_pool": true
       },
-      "ads_enabled": false,
-      "ads_enabled_at": "",
+      "ads_enabled": true,
+      "ads_enabled_at": "2026-12-22T12:56Z",
       "last_alerted_at": "",
       "publish_at": "2026-12-29T22:00Z",
       "studio_monetization_url": "https://studio.youtube.com/video/3uRqjgyjTYg/monetization",
@@ -72,8 +72,8 @@
         "policy_safe": true,
         "public_domain_pool": true
       },
-      "ads_enabled": false,
-      "ads_enabled_at": "",
+      "ads_enabled": true,
+      "ads_enabled_at": "2026-12-22T12:56Z",
       "last_alerted_at": "",
       "publish_at": "2026-12-25T22:00Z",
       "studio_monetization_url": "https://studio.youtube.com/video/M13yr4sC_Oc/monetization",
@@ -88,8 +88,8 @@
         "policy_safe": true,
         "public_domain_pool": true
       },
-      "ads_enabled": false,
-      "ads_enabled_at": "",
+      "ads_enabled": true,
+      "ads_enabled_at": "2026-12-22T12:56Z",
       "last_alerted_at": "",
       "publish_at": "2026-12-26T22:00Z",
       "studio_monetization_url": "https://studio.youtube.com/video/M_ZRfWqBLes/monetization",
@@ -104,8 +104,8 @@
         "policy_safe": true,
         "public_domain_pool": true
       },
-      "ads_enabled": false,
-      "ads_enabled_at": "",
+      "ads_enabled": true,
+      "ads_enabled_at": "2026-12-22T12:56Z",
       "last_alerted_at": "",
       "publish_at": "2026-12-30T22:00Z",
       "studio_monetization_url": "https://studio.youtube.com/video/SNTled4SE1I/monetization",
@@ -158,8 +158,8 @@
         "vision_checked": 0,
         "vision_rejected": 0
       },
-      "ads_enabled": false,
-      "ads_enabled_at": "",
+      "ads_enabled": true,
+      "ads_enabled_at": "2026-12-22T12:56Z",
       "last_alerted_at": "",
       "publish_at": "2027-01-01T19:00Z",
       "studio_monetization_url": "https://studio.youtube.com/video/e-p-TTb8DZQ/monetization",
@@ -174,8 +174,8 @@
         "policy_safe": true,
         "public_domain_pool": true
       },
-      "ads_enabled": false,
-      "ads_enabled_at": "",
+      "ads_enabled": true,
+      "ads_enabled_at": "2026-12-22T12:56Z",
       "last_alerted_at": "",
       "publish_at": "2026-12-24T22:00Z",
       "studio_monetization_url": "https://studio.youtube.com/video/iG3pIo-uNzE/monetization",
@@ -212,8 +212,8 @@
         "vision_checked": 0,
         "vision_rejected": 0
       },
-      "ads_enabled": false,
-      "ads_enabled_at": "",
+      "ads_enabled": true,
+      "ads_enabled_at": "2026-12-22T12:56Z",
       "last_alerted_at": "",
       "publish_at": "2027-01-03T19:00Z",
       "studio_monetization_url": "https://studio.youtube.com/video/ntFDN77wEGU/monetization",
@@ -228,8 +228,8 @@
         "policy_safe": true,
         "public_domain_pool": true
       },
-      "ads_enabled": false,
-      "ads_enabled_at": "",
+      "ads_enabled": true,
+      "ads_enabled_at": "2026-12-22T12:56Z",
       "last_alerted_at": "",
       "publish_at": "2026-12-27T22:00Z",
       "studio_monetization_url": "https://studio.youtube.com/video/oezJsU5vqd4/monetization",
