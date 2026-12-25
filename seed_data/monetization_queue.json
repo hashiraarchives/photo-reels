@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T02:08Z",
+  "updated": "2026-12-25T02:16Z",
   "videos": {
     "1y7fMp9dOeU": {
       "ad_safety_audit": {
@@ -258,6 +258,28 @@
       "title": "Marilyn Monroe at the Height of Her Fame - Rare Vintage Photos (1930s-1960s)",
       "uploaded_at": "2026-12-13T09:51Z",
       "video_id": "oezJsU5vqd4"
+    },
+    "prrjKM57irE": {
+      "ad_safety_audit": {
+        "border_trim": true,
+        "contains_synthetic_media": false,
+        "made_for_kids": false,
+        "policy_safe": true,
+        "print_matter_veto": true,
+        "public_domain_pool": true,
+        "total_clips": 95,
+        "vetted_openers": 0,
+        "vision_checked": 0,
+        "vision_rejected": 0
+      },
+      "ads_enabled": false,
+      "ads_enabled_at": "",
+      "last_alerted_at": "",
+      "publish_at": "2027-01-07T19:00Z",
+      "studio_monetization_url": "https://studio.youtube.com/video/prrjKM57irE/monetization",
+      "title": "Real Natural Beauty Before Filters: Rare Archive Photos (1930s-1970s)",
+      "uploaded_at": "2026-12-25T02:16Z",
+      "video_id": "prrjKM57irE"
     },
     "qklKtZ3sSoM": {
       "ad_safety_audit": {
