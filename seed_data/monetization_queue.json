@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-25T02:16Z",
+  "updated": "2026-12-27T01:21Z",
   "videos": {
     "1y7fMp9dOeU": {
       "ad_safety_audit": {
@@ -296,6 +296,28 @@
       "title": "Hollywood Glamour Through the Decades - Rare Photos (1910s-1950s)",
       "uploaded_at": "2026-12-08T08:04Z",
       "video_id": "qklKtZ3sSoM"
+    },
+    "svsxP9mYy6s": {
+      "ad_safety_audit": {
+        "border_trim": true,
+        "contains_synthetic_media": false,
+        "made_for_kids": false,
+        "policy_safe": true,
+        "print_matter_veto": true,
+        "public_domain_pool": true,
+        "total_clips": 95,
+        "vetted_openers": 0,
+        "vision_checked": 0,
+        "vision_rejected": 0
+      },
+      "ads_enabled": false,
+      "ads_enabled_at": "",
+      "last_alerted_at": "",
+      "publish_at": "2027-01-09T19:00Z",
+      "studio_monetization_url": "https://studio.youtube.com/video/svsxP9mYy6s/monetization",
+      "title": "How Classic Hollywood Style Evolved, Decade by Decade (1930s-1960s)",
+      "uploaded_at": "2026-12-27T01:21Z",
+      "video_id": "svsxP9mYy6s"
     },
     "yMXoHVdWCaI": {
       "ad_safety_audit": {
