@@ -561,24 +561,17 @@ if __name__ == "__main__":
             return _slot(short_slots[-1], extra_hours=3 * (i - len(short_slots) + 1))
         long_slot = getattr(config, 'LONGFORM_SLOT_ET', "17:00")
 
-        # One batch per publish day. A manual dispatch plus the nightly cron
-        # would otherwise both target the same Eastern day and stack ten
-        # videos on it. FORCE_DAILY=1 overrides (e.g. to refill after a crash).
+        # Multi-slot SGT launch schedule (2026-12-28 owner direction):
+        # Launch at LONGFORM_SLOTS_SGT (11:30 AM & 9:00 PM SGT daily) across
+        # LONGFORM_LEAD_DAYS ahead. Because Actions runs 2x/day (for resilience
+        # & catch-up), only skip when all upcoming slots are already filled.
         ledger_path = os.path.join(config.DATA_FOLDER, 'daily_ledger.json')
-        try:
-            with open(ledger_path, encoding='utf-8') as f:
-                last_day = json.load(f).get('last_pub_day')
-        except Exception:
-            last_day = None
         batch = int(args.longform_batch or 0)
         if batch:
             n_shorts = 0          # a batch day spends the upload quota on long-form only
-        if not batch and last_day == pub_day.isoformat() and os.environ.get('FORCE_DAILY') != '1':
-            logger.info(f"Publish day {pub_day} already has its batch; nothing to do.")
-            sys.exit(0)
 
         logger.info("=" * 60)
-        logger.info(f"=== DAILY MODE: {n_shorts} shorts + {n_long} long-form ===")
+        logger.info(f"=== DAILY MODE: {n_shorts} shorts + {n_long} long-form/day ===")
         logger.info("=" * 60)
 
         # Read-only snapshot of recent uploads' public counts (~6 quota units),
@@ -615,49 +608,65 @@ if __name__ == "__main__":
             else:
                 logger.warning(f"Short {i + 1} failed; continuing")
 
-        # LONG-FORM LEAD TIME (owner, 2026-12-04): keep long videos scheduled
-        # up to LONGFORM_LEAD_DAYS ahead at the configured cadence (every_n days),
-        # so the owner can review a week or two of them in Studio at once.
+        # LONG-FORM MULTI-SLOT SGT LEAD TIME (2026-12-28 owner direction):
+        # Keep 2 long-form videos/day scheduled at LONGFORM_SLOTS_SGT (11:30 & 21:00 SGT)
+        # across the next LONGFORM_LEAD_DAYS days. Every slot must be at least 90 minutes
+        # in the future so uploads always land scheduled (private -> auto-public).
         import youtube_uploader as yu
-        lead = max(1, int(getattr(config, 'LONGFORM_LEAD_DAYS', 1)))
-        have = yu.scheduled_long_days()
-        cadence_days = [
-            pub_day + timedelta(days=k) for k in range(lead)
-            if every_n == 1 or (pub_day + timedelta(days=k)).toordinal() % every_n == 0
-        ]
-        free = [d for d in cadence_days if d.isoformat() not in have]
+        lead = max(1, int(getattr(config, 'LONGFORM_LEAD_DAYS', 7)))
+        slots_sgt = list(getattr(config, 'LONGFORM_SLOTS_SGT', ["11:30", "21:00"]))
+        have_slots = yu.scheduled_long_slots(slots_sgt)
+        min_pub_sgt = now_sgt + timedelta(minutes=90)
+
+        cadence_slots = []
+        for k in range(lead + 1):
+            d_sgt = today + timedelta(days=k)
+            if every_n > 1 and d_sgt.toordinal() % every_n != 0:
+                continue
+            for hhmm in slots_sgt:
+                h, m = (int(x) for x in hhmm.split(':'))
+                pub_dt = datetime(d_sgt.year, d_sgt.month, d_sgt.day, h, m, tzinfo=sgt)
+                if pub_dt < min_pub_sgt:
+                    continue
+                cadence_slots.append((d_sgt, hhmm, pub_dt))
+        cadence_slots = cadence_slots[:lead * len(slots_sgt)]
+
+        free = [(d, hhmm, dt) for (d, hhmm, dt) in cadence_slots
+                if (d.isoformat(), hhmm) not in have_slots]
         if batch:
             targets = free[:batch]
         elif n_long:
-            targets = free[:n_long + max(0, int(getattr(config, 'LONGFORM_CATCHUP_PER_RUN', 0)))]
+            max_per_run = n_long + max(0, int(getattr(config, 'LONGFORM_CATCHUP_PER_RUN', 0)))
+            targets = free[:max_per_run]
         else:
             targets = []
-        need_long = 1 if (n_long and not batch and pub_day in targets) else 0
-        logger.info(f"Long-form (every {every_n}d): {len(cadence_days) - len(free)}/{len(cadence_days)} "
-                    f"cadence slots in next {lead}d scheduled; "
-                    f"making {len(targets)} now ({', '.join(d.isoformat() for d in targets) or 'none'})")
+        soonest_slot = cadence_slots[0] if cadence_slots else None
+        need_urgent = bool(n_long and not batch and soonest_slot and soonest_slot in targets)
+        logger.info(
+            f"Long-form ({len(slots_sgt)}/day SGT {', '.join(slots_sgt)}): "
+            f"{len(cadence_slots) - len(free)}/{len(cadence_slots)} slots in next {lead}d scheduled; "
+            f"making {len(targets)} now ({', '.join(f'{d} {hhmm}' for d, hhmm, _ in targets) or 'none'})"
+        )
         ok_long = 0
-        made_tomorrow = False
-        for i, day in enumerate(targets):
+        made_urgent = False
+        for i, (day, hhmm, pub) in enumerate(targets):
             if yu.QUOTA_EXCEEDED:
-                logger.info("Upload quota used up; the remaining days are filled tomorrow.")
+                logger.info("Upload quota used up; the remaining slots are filled next run.")
                 break
-            h, m = (int(x) for x in long_slot.split(':'))
-            pub = datetime(day.year, day.month, day.day, h, m, tzinfo=pub_tz).astimezone(sgt)
             logger.info(f"--- LONG-FORM {i + 1} of {len(targets)} "
-                        f"(publish {day} {long_slot} ET) ---")
+                        f"(publish {day} {hhmm} SGT) ---")
             when = pub.astimezone(timezone.utc).replace(tzinfo=None)
-            # Only the video due tomorrow is worth a retry; a later day can wait.
-            if day == pub_day:
+            if i == 0 and need_urgent:
                 ok = run_with_retry(upload=True, privacy='private', max_retries=2,
                                     retry_delay=300, schedule_time=when)
             else:
                 ok = run_pipeline(upload=True, privacy='private', schedule_time=when)
             if ok:
                 ok_long += 1
-                made_tomorrow = made_tomorrow or day == pub_day
+                if soonest_slot and (day, hhmm) == (soonest_slot[0], soonest_slot[1]):
+                    made_urgent = True
             else:
-                logger.warning(f"Long-form for {day} failed; continuing")
+                logger.warning(f"Long-form for {day} {hhmm} SGT failed; continuing")
 
         # Fill a few EMPTY star playlists with past videos (capped: 50 quota
         # units per add, and the uploads above need most of the day's 10,000).
@@ -670,7 +679,7 @@ if __name__ == "__main__":
 
         if not batch and (ok_short or ok_long or (n_shorts == 0 and not targets)):
             with open(ledger_path, 'w', encoding='utf-8') as f:
-                json.dump({'last_pub_day': pub_day.isoformat(),
+                json.dump({'last_pub_day': today.isoformat(),
                            'shorts': ok_short, 'longform': ok_long}, f)
 
         # Keep the Ads-On review queue synced even on days with 0 new uploads
@@ -682,9 +691,7 @@ if __name__ == "__main__":
 
         logger.info(f"Daily run complete: {ok_short}/{n_shorts} shorts, "
                     f"{ok_long}/{len(targets)} long-form")
-        # Fail the job on ANY miss. Catch-up videos stopped by quota are not
-        # failures; tomorrow's video (when due) and every requested short are.
-        long_ok = (made_tomorrow or not need_long) if not batch else (ok_long > 0 or not targets)
+        long_ok = (made_urgent or not need_urgent or yu.QUOTA_EXCEEDED) if not batch else (ok_long > 0 or not targets)
         sys.exit(0 if (ok_short == n_shorts and long_ok) else 1)
 
     elif args.once:

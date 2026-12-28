@@ -1,11 +1,12 @@
 name: daily
 # runs the publishing pipeline
 
-# 22:00 UTC (6 PM US Eastern). Every upload is private with a scheduled
-# publish on the NEXT Eastern day, so there is always a review window.
+# 22:00 UTC (06:00 SGT) + 07:00 UTC (15:00 SGT): feeds the 2x/day SGT launch
+# slots (11:30 AM & 9:00 PM SGT) with 7-day lead buffer and resilient catch-up.
 on:
   schedule:
     - cron: '0 22 * * *'
+    - cron: '0 7 * * *'
   workflow_dispatch:
     inputs:
       shorts:

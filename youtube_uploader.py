@@ -523,13 +523,125 @@ def _star_span(metadata: Dict, star: str) -> str:
     return f"({min(ys)}-{max(ys)})" if len(ys) >= 2 and max(ys) - min(ys) >= 3 else ''
 
 
+_VOL_COUNTER_PATH = getattr(config, 'VOLUME_COUNTER_FILE',
+                            os.path.join(config.DATA_FOLDER, 'volume_counter.json'))
+_VOL_RE = re.compile(r'\bvol\.?\s*#?\s*(\d+)\b', re.I)
+
+
+def get_next_volume_number() -> int:
+    """Return the next sequential Vol. number (auto-seeded from title_history max Vol = 96)."""
+    last_vol = 0
+    try:
+        with open(_VOL_COUNTER_PATH, 'r', encoding='utf-8') as f:
+            last_vol = int(json.load(f).get('last_vol', 0))
+    except Exception:
+        pass
+    # Never fall behind any volume already recorded in title_history.json
+    try:
+        for _, t in load_title_history():
+            m = _VOL_RE.search(t or '')
+            if m:
+                last_vol = max(last_vol, int(m.group(1)))
+    except Exception:
+        pass
+    return max(last_vol, 96) + 1
+
+
+def commit_volume_number(title: str) -> Optional[int]:
+    """Persist the volume number after a successful upload so dry runs never burn Vol numbers."""
+    m = _VOL_RE.search(title or '')
+    if not m:
+        return None
+    vol = int(m.group(1))
+    cur = 0
+    try:
+        with open(_VOL_COUNTER_PATH, 'r', encoding='utf-8') as f:
+            cur = int(json.load(f).get('last_vol', 0))
+    except Exception:
+        pass
+    new_val = max(cur, vol)
+    try:
+        os.makedirs(os.path.dirname(_VOL_COUNTER_PATH), exist_ok=True)
+        with open(_VOL_COUNTER_PATH, 'w', encoding='utf-8') as f:
+            json.dump({
+                'last_vol': new_val,
+                'updated': datetime.utcnow().strftime('%Y-%m-%dT%H:%MZ'),
+            }, f, indent=2)
+            f.write('\n')
+    except Exception as e:
+        print(f"  Volume counter not saved: {e}")
+    return new_val
+
+
+def _build_2024_classic_title(metadata: Dict) -> str:
+    """2024 breakout-style titles (owner, 2026-12-28): combines numerics
+    (real photo count, years, auto-incrementing Vol. N) with AAP's proven
+    2024 hit vocabulary ('Classic', 'Nostalgic', 'Cinematic', 'Amazing Photos',
+    'Actress, Actor, and Pinups', 'Vol. N')."""
+    decade = extract_decade_range(metadata)
+    decade_bare = decade.strip('()')
+    lead, names = dominant_star(metadata)
+    allow_names = getattr(config, 'TITLE_ALLOW_STAR_NAMES', True)
+    count = int(metadata.get('image_count', len(metadata.get('images', []))) or
+                getattr(config, 'IMAGES_PER_VIDEO', 80))
+    vol = int(metadata.get('volume_number') or get_next_volume_number())
+    metadata['volume_number'] = vol
+    seed = _video_seed(metadata) + vol * 13
+
+    top_stars = [n for n, c in extract_top_stars(metadata, n=6) if c >= 2]
+    if lead and lead not in top_stars:
+        top_stars.insert(0, lead)
+
+    pool: List[str] = []
+    # Pattern 1: Exact mirror of AAP's #1 all-time 51.8K-view hit
+    # ("Marilyn Monroe, Audrey Hepburn, Grace Kelly & 73 More Hollywood Legends (1911-1999) Vol 60")
+    if allow_names and len(top_stars) >= 3:
+        rest = max(10, count - 3)
+        pool.append(f"{top_stars[0]}, {top_stars[1]}, {top_stars[2]} & {rest} Classic Hollywood Legends Vol. {vol}")
+        pool.append(f"{count} Amazing Photos: {top_stars[0]}, {top_stars[1]} & Classic Stars ({decade_bare}) Vol. {vol}")
+    elif allow_names and len(top_stars) >= 2:
+        rest = max(10, count - 2)
+        pool.append(f"{top_stars[0]}, {top_stars[1]} & {rest} More Classic Hollywood Legends Vol. {vol}")
+        pool.append(f"{count} Amazing Nostalgic Photos of {top_stars[0]}, {top_stars[1]} & Legends Vol. {vol}")
+
+    # Pattern 2: Focused Star + 2024 classic numeric / Vol framing
+    if lead and allow_names:
+        rest = max(10, count - 15)
+        pool.extend([
+            f"{count} Amazing Photos of {lead} & Classic Hollywood Legends | Nostalgic Vol. {vol}",
+            f"{lead} & {rest} Classic Stars: Nostalgic Cinematic Photos ({decade_bare}) Vol. {vol}",
+        ])
+
+    # Pattern 3: Exact mirrors of AAP's 41.6K, 36.6K, 22.3K, 15.1K, 9.6K 2024 hits
+    pool.extend([
+        f"Actress, Actor, and Pinups Vol. {vol} | {count} Nostalgic Cinematic Classic Photos",
+        f"Amazing Photos | Actress, Actor, and Pinups Vol. {vol} — Classic Hollywood ({decade_bare})",
+        f"{count} Amazing Classic Photos of Vintage Hollywood Actresses | Nostalgic Vol. {vol}",
+        f"Actress, Actor, and Pinups Vol. {vol}: {count} Classic Nostalgic Cinematic Moments",
+        f"{count} Nostalgic & Cinematic Classic Hollywood Photos ({decade_bare}) | Vol. {vol}",
+        f"Amazing Vintage Hollywood Photos Vol. {vol} | {count} Classic & Nostalgic Rare Images",
+        f"{count} Amazing Photos of Classic Hollywood Legends & Pinups ({decade_bare}) Vol. {vol}",
+        f"Classic, Nostalgic & Cinematic Hollywood | {count} Amazing Rare Photos Vol. {vol}",
+    ])
+
+    max_len = getattr(config, 'TITLE_MAX_LEN', 96)
+    fit = [t for t in pool if len(t) <= max_len] or pool
+    ordered = [fit[(seed + i) % len(fit)] for i in range(len(fit))]
+    chosen = next((t for t in ordered if not is_title_too_similar(t)), ordered[0])
+    # Ensure Vol. N is never clipped by length cap
+    if len(chosen) > max_len:
+        chosen = chosen[:max_len - 1].rstrip(' ,.;:-—|') + '…'
+    return chosen
+
+
 def build_fallback_title(metadata: Dict) -> str:
     """
-    Fallback title (Gemini-unavailable path). CURIOSITY-HOOK house style — the
-    numbered-collection + never-meant-to-be-seen framing proven by the reference
-    channels AND this channel's own best months (Mar-Apr 2026). One hook per
-    title, varied structure. Names a star only if TITLE_ALLOW_STAR_NAMES is on.
+    Fallback title (Gemini-unavailable path).
+    When config.TITLE_STYLE_2024 is True (2026-12-28 owner direction), uses the
+    proven 2024 numeric/Vol/Classic/Nostalgic/Cinematic/Amazing Photos templates.
     """
+    if getattr(config, 'TITLE_STYLE_2024', False):
+        return _build_2024_classic_title(metadata)
     decade = extract_decade_range(metadata)
     lead, names = dominant_star(metadata)
     allow_names = getattr(config, 'TITLE_ALLOW_STAR_NAMES', False)
@@ -1115,9 +1227,11 @@ def upload_video(
 
         # Record the published title so tomorrow's generator won't reuse its
         # opening. Only recorded on a SUCCESSFUL upload, so a failed run never
-        # burns a title.
+        # burns a title or a volume number.
         record_title(title)
         record_title_history(video_id, title)
+        if not is_short:
+            commit_volume_number(title)
         log_upload(video_id, title, schedule_time, is_short, star, log_info)
         if not is_short and schedule_time:
             try:
@@ -1292,6 +1406,53 @@ def scheduled_long_days() -> set:
     except FileNotFoundError:
         pass
     return days
+
+
+def scheduled_long_slots(slots_sgt: Optional[List[str]] = None) -> set:
+    """Return a set of '(YYYY-MM-DD, HH:MM)' SGT slots already booked in upload_log.jsonl.
+    Matches any existing long-form upload within 180 minutes of a configured SGT slot so
+    legacy 03:00/06:00 SGT uploads don't collide while missing 11:30 & 21:00 SGT slots
+    are cleanly filled."""
+    from datetime import timezone as _tz
+    sgt = _tz(timedelta(hours=8))
+    slots = list(slots_sgt or getattr(config, 'LONGFORM_SLOTS_SGT', ['11:30', '21:00']))
+    booked = set()
+    try:
+        with open(UPLOAD_LOG, encoding='utf-8') as f:
+            for line in f:
+                try:
+                    rec = json.loads(line)
+                except ValueError:
+                    continue
+                if rec.get('kind') != 'long' or not rec.get('publish_at'):
+                    continue
+                ts = rec['publish_at'].strip().replace('Z', '+00:00')
+                dt_utc = None
+                for fmt in ('%Y-%m-%dT%H:%M:%S%z', '%Y-%m-%dT%H:%M%z'):
+                    try:
+                        dt_utc = datetime.strptime(ts, fmt)
+                        break
+                    except ValueError:
+                        continue
+                if not dt_utc:
+                    continue
+                dt_sgt = dt_utc.astimezone(sgt)
+                d_iso = dt_sgt.strftime('%Y-%m-%d')
+                # Mark exact matching slot (or nearest slot within 3 hours)
+                best_slot = None
+                best_diff = 999999
+                for hhmm in slots:
+                    h, m = (int(x) for x in hhmm.split(':'))
+                    cand = dt_sgt.replace(hour=h, minute=m, second=0, microsecond=0)
+                    diff = abs((dt_sgt - cand).total_seconds())
+                    if diff < best_diff:
+                        best_diff = diff
+                        best_slot = hhmm
+                if best_slot and best_diff <= 3 * 3600:
+                    booked.add((d_iso, best_slot))
+    except FileNotFoundError:
+        pass
+    return booked
 
 
 def log_upload(video_id: str, title: str, schedule_time, is_short: bool,

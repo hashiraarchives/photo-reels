@@ -85,10 +85,9 @@ SHORT_KENBURNS = True
 # CURATED pool. The bulk pools are where damaged scans and scene stills live —
 # a test short built from them led with an unglamorous, damaged street photo.
 SHORT_CURATED_ONLY = True
-LONGFORM_PER_DAY = 1         # keep one long-form per active slot; 0 disables
-LONGFORM_EVERY_N_DAYS = 2    # 2026-12: 3-4 deeply curated long-form releases/week
-                             # instead of 7/week — doubles fresh 1940s-70s photo
-                             # depth per video and stops subscriber feed fatigue.
+LONGFORM_PER_DAY = 2         # 2026-12-28 (owner): 4x cadence — 2 daily long-form launches
+LONGFORM_EVERY_N_DAYS = 1    # daily (11:30 AM & 9:00 PM SGT)
+LONGFORM_SLOTS_SGT = ["11:30", "21:00"]  # SGT (UTC+8): 11:30 AM (= 10:30 PM ET) & 9:00 PM (= 8:00 AM ET)
 DOWNLOAD_WIDTH = 1920        # max px fetched from Commons (API-resolved; never upscaled)
 
 # === CSV FILES ===
@@ -121,10 +120,10 @@ FPS = 30
 # is unchanged because cadence dropped from 2 videos/day to 1.
 IMAGE_DURATION = 12        # seconds per image (verified reference-channel pace)
 LOGO_DURATION = 15         # seconds for intro video (intro.mp4, when enabled)
-VIDEO_LENGTH_MIN = 18      # minutes minimum
-VIDEO_LENGTH_MAX = 21      # minutes maximum
-IMAGES_PER_VIDEO = 95      # 2026-12: 95 curated photos @ 10-14s = ~19 min sweet spot
-                           # (matches 50/60 top competitor hits; eliminates 25-40s stall)
+VIDEO_LENGTH_MIN = 15      # minutes minimum
+VIDEO_LENGTH_MAX = 18      # minutes maximum
+IMAGES_PER_VIDEO = 80      # 2026-12-28: 80 curated photos @ 10-14s = ~16 min sweet spot
+                           # (mid-roll ready, fast CI render, sustainable at 2 videos/day)
 
 # === LONG-FORM PACING & COLD OPEN (2026-12 retention overhaul) ===
 # Studio retention curves showed 48-56% drop-off before 0:30 and 0:56 AVD (3% APV)
@@ -132,12 +131,12 @@ IMAGES_PER_VIDEO = 95      # 2026-12: 95 curated photos @ 10-14s = ~19 min sweet
 # directly on the strongest glamour photo, pure music fade-in, 10-14s readable pace.
 LONGFORM_ENABLE_INTRO_VIDEO = False  # False = first hero photo lands at 0:00 (no logo screen)
 LONGFORM_ENABLE_INTRO_VOICE = False  # False = pure music (removes 13s VO + auto-CC collision)
-LONGFORM_TARGET_MINUTES = 19         # ~18-20 min container (proven Browse/TV sweet spot)
-LONGFORM_LEAD_DAYS = 14              # keep ~7 long-form uploads queued 14 days ahead for Ads review
-LONGFORM_CATCHUP_PER_RUN = 2         # extra long videos per daily run while that window has gaps
+LONGFORM_TARGET_MINUTES = 16         # ~15-17 min container (proven Browse/TV sweet spot at 2/day)
+LONGFORM_LEAD_DAYS = 7               # keep 14 long-form uploads queued 7 days ahead (2/day) for Ads review
+LONGFORM_CATCHUP_PER_RUN = 2         # up to 4 uploads/run while filling gaps (safely under 10k API quota)
 LONGFORM_COLD_OPEN = 6               # strongest 1945-79 glamour photos first, 7s each
 LONGFORM_EVERYDAY_SHARE = 0.20       # share of a long video from everyday mid-century America
-LONGFORM_CURATED_REUSE_DAYS = 14     # curated star pool recycles faster than IMG_REUSE_DAYS
+LONGFORM_CURATED_REUSE_DAYS = 7      # 7-day curated recycle keeps goldmine3 fresh at 2 videos/day
 LONGFORM_MAX_PRE1930_SHARE = 0.03    # cap pre-1930 silent-era filler (audience is 65+, grew up 50s-80s)
 LONGFORM_STAR_EPISODE_RATE = 0.30    # 30% honest star episodes (1940s-70s icons); 70% broad multi-star
 LONGFORM_PACE_START = 10   # seconds per photo just after the quick opening
@@ -210,12 +209,16 @@ DEFAULT_PRIVACY = "private"  # scheduled publishing (private → auto-public at 
 AAP_PLAYLIST_ID = "PLLulfiW_JfsuNgd5op8Bn2Qf5lKBrJqBg"  # "Actress Actor and Pinups" main playlist
 
 # === SCHEDULING ===
-UPLOAD_HOUR = 14           # 2 PM - good for 65+ audience
-UPLOAD_MINUTE = 0
+UPLOAD_HOUR = 11           # 11:30 AM & 9:00 PM SGT
+UPLOAD_MINUTE = 30
 DAILY_VIDEO_COUNT = 2      # videos per day
-SCHEDULE_TIMES = ["21:00", "03:00"]  # SGT - two runs per day
+SCHEDULE_TIMES = ["11:30", "21:00"]  # SGT - two daily launch slots
 
-# === THUMBNAIL — CTR push (2026-07 revision 2; each is a kill-switch) ===
+# === THUMBNAIL — 2024 Classic Revival (2026-12-28 owner direction) ===
+# 'classic_2024': striking dark-red & hot-pink 2-panel/3-panel vintage glamour
+# collage with the signature red/pink brush-stroke banner + VOL. XX pill badge
+# (modeled directly on AAP's 51K/41K/36K/15K-view 2024 breakout hits).
+THUMB_STYLE = "classic_2024"      # 'classic_2024' | 'hero' (single full-bleed) | 'split'
 # Verified against the CURRENT thumbnails of both reference channels (fetched
 # live via API): they run ONE full-frame pinup-era figure shot (face + figure
 # visible, subject fills the frame) + a bold red arrow — NOT split diptychs,
@@ -264,9 +267,12 @@ TITLE_ALLOW_STAR_NAMES = True
 # ran median 149 views vs 380 for non-emoji. It was adopted as a "niche CTR
 # signature" copied from competitors — our own numbers say it costs us.
 TITLE_ALLOW_EMOJI = False
+TITLE_STYLE_2024 = True           # 2026-12-28 (owner): classic 2024 hits format with numerics,
+                                  # 'Classic, Nostalgic, Cinematic, Amazing Photos, Vol. XX'
+VOLUME_COUNTER_FILE = os.path.join(DATA_FOLDER, "volume_counter.json")
 TITLE_BRAND_SUFFIX = "| Actress Actor and Pinups"  # appended ONLY when it fits (see gemini_generator)
 TITLE_BRAND_SUFFIX_MAXLEN = 70    # append the suffix only if the total title stays within this
-TITLE_MAX_LEN = 90                # hard cap (YouTube allows 100)
+TITLE_MAX_LEN = 96                # hard cap (YouTube allows 100; keeps Vol. XX intact)
 
 # === DESCRIPTION — Phase A ===
 ENABLE_CHAPTERS = True            # build per-video chapters/timestamps (was generated but unused)
@@ -314,7 +320,7 @@ SELECT_BUFFER = 1.3        # over-select rows so quality rejects still fill the 
 # drained 1,300 -> ~32 usable in a month); used-forever marking starves the
 # channel, and the reference channels recycle far more aggressively. Only
 # DATE-stamped rows recycle; legacy 'TRUE' marks stay blocked.
-IMG_REUSE_DAYS = 30         # was 60; halved 2026-09-22 when 4 shorts + 1 long-form a day (~210 photos) outran the pool
+IMG_REUSE_DAYS = 14         # 2026-12-28: 14-day full-pool recycle supports 2 daily 80-photo videos cleanly
 
 # === RATE LIMITING ===
 WIKIMEDIA_DELAY = 2.5      # seconds between scrape requests

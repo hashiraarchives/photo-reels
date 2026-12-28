@@ -1018,6 +1018,192 @@ def create_split_thumbnail(image_paths: List[str], output_path: str) -> str:
     return output_path
 
 
+def _apply_classic_2024_red_pink_overlay(canvas: Image.Image,
+                                         vol_num: Optional[int] = None,
+                                         photo_count: Optional[int] = None) -> Image.Image:
+    """
+    2024 AAP Revival Overlay (2026-12-28 owner direction):
+    Striking DARK RED (#8C0622 / #B50D32) & VIBRANT HOT PINK (#FF2B7A / #FF6BAA)
+    accents inspired directly by AAP's 51K/41K/15K-view 2024 hits:
+      1. Subtle crimson-rose corner glow & crisp dark-red/pink outer border.
+      2. Signature bottom-left jagged/angled dark-red + pink brush-stroke banner
+         with bold crisp white 'Actress, Actor & Pinups' lettering.
+      3. High-contrast dark-red & hot-pink 'VOL. XX' badge (+ photo count chip)
+         in the top-right corner so numerics pop immediately at mobile & TV size.
+    """
+    W, H = canvas.size
+    DARK_RED = (138, 8, 34)
+    CRIMSON = (186, 12, 48)
+    HOT_PINK = (255, 43, 122)
+    SOFT_PINK = (255, 168, 206)
+    DEEP_WINE = (48, 4, 18)
+
+    base = canvas.convert('RGBA')
+
+    # 1) Subtle dark-red/rose glow along the bottom & outer edges so panels pop
+    glow = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    gd = ImageDraw.Draw(glow)
+    band_top = int(H * 0.72)
+    for y in range(band_top, H):
+        t = (y - band_top) / max(1, H - band_top)
+        a = int(165 * (t ** 1.45))
+        r = int(42 + 46 * t)
+        g = int(4 + 4 * t)
+        b = int(18 + 20 * t)
+        gd.line([(0, y), (W, y)], fill=(r, g, b, a))
+    base = Image.alpha_composite(base, glow)
+
+    # 2) Crisp outer double frame: dark-red outer stroke + luminous hot-pink inner hairline
+    ov = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(ov)
+    for i in range(8):
+        d.rectangle([i, i, W - 1 - i, H - 1 - i], outline=DARK_RED + (255,))
+    for i in range(8, 12):
+        d.rectangle([i, i, W - 1 - i, H - 1 - i], outline=HOT_PINK + (235,))
+
+    # 3) Bottom-left striking jagged brush-stroke ribbon (dark red + hot pink highlight)
+    # Directly evolves the 2024 51K/41K-view brush stroke into a sharper dark-red & pink signature
+    bx0, by0 = 18, H - 128
+    bx1, by1 = 620, H - 30
+    # Outer deep-wine shadow
+    shadow_poly = [
+        (bx0 + 6, by0 + 18), (bx1 + 14, by0 + 2), (bx1 - 12, by0 + 26),
+        (bx1 + 26, by0 + 44), (bx1 - 8, by0 + 68), (bx1 + 8, by1 - 6),
+        (bx0 + 16, by1 + 10), (bx0 - 2, by1 - 24),
+    ]
+    d.polygon(shadow_poly, fill=DEEP_WINE + (215,))
+    # Main dark-red brush body
+    red_poly = [
+        (bx0, by0 + 12), (bx1 + 6, by0 - 6), (bx1 - 22, by0 + 16),
+        (bx1 + 18, by0 + 36), (bx1 - 14, by0 + 58), (bx1, by1 - 12),
+        (bx0 + 10, by1 + 4), (bx0 - 6, by1 - 28),
+    ]
+    d.polygon(red_poly, fill=CRIMSON + (248,))
+    # Vibrant hot-pink upper & lower slash accents along the brush stroke
+    pink_top = [
+        (bx0 + 6, by0 + 12), (bx1 - 14, by0 - 4), (bx1 - 26, by0 + 7),
+        (bx0 + 10, by0 + 22),
+    ]
+    pink_bot = [
+        (bx0 + 16, by1 - 10), (bx1 - 24, by1 - 22), (bx1 - 10, by1 - 12),
+        (bx0 + 12, by1 + 2),
+    ]
+    d.polygon(pink_top, fill=HOT_PINK + (245,))
+    d.polygon(pink_bot, fill=HOT_PINK + (230,))
+
+    # Crisp italic-serif or bold brand text inside the brush stroke
+    brand_font_path = None
+    try:
+        brand_font_path = config._italic_font()
+    except Exception:
+        brand_font_path = getattr(config, 'SERIF_FONT_FILE', None)
+
+    def _font(sz: int, italic: bool = False):
+        fp = brand_font_path if italic else getattr(config, 'CAPTION_FONT_FILE', None)
+        if fp and os.path.exists(fp):
+            try:
+                return ImageFont.truetype(fp, sz)
+            except (IOError, OSError):
+                pass
+        return _load_font(sz)
+
+    brand_txt = "Actress, Actor & Pinups"
+    bf = _font(44, italic=True)
+    # Keep comfortably inside the brush body
+    while bf.size > 30 and d.textlength(brand_txt, font=bf) > (bx1 - bx0 - 58):
+        bf = _font(bf.size - 2, italic=True)
+    tx = bx0 + 28
+    ty = by0 + 24
+    d.text((tx + 3, ty + 3), brand_txt, font=bf, fill=(18, 2, 8, 235))
+    d.text((tx, ty), brand_txt, font=bf, fill=(255, 245, 250, 255),
+           stroke_width=3, stroke_fill=DEEP_WINE + (255,))
+
+    # 4) Compact eyebrow chip above bottom-left ribbon ("80 CLASSIC PHOTOS") so faces stay 100% clear
+    if photo_count and int(photo_count) >= 20:
+        sub_txt = f"{int(photo_count)} CLASSIC PHOTOS"
+        sf = _font(24, italic=False)
+        sw = d.textlength(sub_txt, font=sf)
+        sx0 = bx0 + 10
+        sx1 = int(sx0 + sw + 28)
+        sy1 = by0 - 2
+        sy0 = sy1 - 36
+        d.rounded_rectangle([sx0, sy0, sx1, sy1], radius=8,
+                            fill=(32, 4, 16, 232), outline=HOT_PINK + (245,), width=2)
+        d.text((sx0 + 14, sy0 + 4), sub_txt, font=sf, fill=SOFT_PINK + (255,))
+
+    # 5) Sleek, compact Top-Right VOL. XX badge (dark red fill + hot pink glow rim)
+    if vol_num:
+        vol_txt = f"VOL. {int(vol_num)}"
+        vf = _font(42, italic=False)
+        vw = d.textlength(vol_txt, font=vf)
+        pad_x, pad_y = 20, 10
+        rx1 = W - 22
+        rx0 = int(rx1 - vw - pad_x * 2)
+        ry0 = 20
+        ry1 = ry0 + 42 + pad_y * 2
+        # Drop shadow
+        d.rounded_rectangle([rx0 + 4, ry0 + 4, rx1 + 4, ry1 + 4], radius=14, fill=(12, 2, 8, 195))
+        # Dark-red pill with vibrant hot-pink outer border
+        d.rounded_rectangle([rx0, ry0, rx1, ry1], radius=14,
+                            fill=DARK_RED + (245,), outline=HOT_PINK + (255,), width=4)
+        # Subtle inner pink top sheen line
+        d.line([(rx0 + 14, ry0 + 6), (rx1 - 14, ry0 + 6)], fill=SOFT_PINK + (175,), width=2)
+        d.text((rx0 + pad_x, ry0 + pad_y - 3), vol_txt, font=vf, fill=(255, 255, 255, 255),
+               stroke_width=2, stroke_fill=DEEP_WINE + (255,))
+
+    return Image.alpha_composite(base, ov).convert('RGB')
+
+
+def create_classic_2024_thumbnail(image_paths: List[str], output_path: str,
+                                  vol_num: Optional[int] = None,
+                                  photo_count: Optional[int] = None) -> str:
+    """
+    2024 Breakout Revival Thumbnail (2026-12-28 owner direction):
+    Side-by-side 3-panel triptych (or 2-panel diptych / single hero) of crisp,
+    face-aware smart-cropped vintage actress portraits separated by dark-red &
+    hot-pink hairlines, topped with the dark-red/pink brush banner & VOL. XX badge.
+    """
+    THUMB_W, THUMB_H = 1280, 720
+    paths = [p for p in (image_paths or []) if p and os.path.exists(p)][:3]
+    if not paths:
+        raise ValueError("No valid images for classic_2024 thumbnail")
+
+    n = len(paths)
+    greyscale = random.random() < getattr(config, 'THUMB_GREYSCALE_RATIO', 0.0)
+    canvas = Image.new('RGB', (THUMB_W, THUMB_H), (18, 4, 10))
+    panel_w = THUMB_W // n
+
+    for i, p in enumerate(paths):
+        pw = (THUMB_W - panel_w * (n - 1)) if i == n - 1 else panel_w
+        with Image.open(p) as im:
+            sub = im.convert('RGB')
+            ow, oh = sub.size
+            aspect = oh / max(ow, 1)
+            if aspect >= 1.55:
+                bias = 0.05
+            elif aspect >= 1.0:
+                bias = 0.16
+            else:
+                bias = 0.34
+            sub = _smart_cover_crop(sub, pw, THUMB_H, image_path=p, top_bias=bias)
+            sub = _grade(sub, greyscale)
+            canvas.paste(sub, (i * panel_w, 0))
+
+    canvas = _apply_vignette(canvas)
+
+    # Dark-red & hot-pink slender panel dividers between panels
+    if n >= 2:
+        dr = ImageDraw.Draw(canvas)
+        for k in range(1, n):
+            x = k * panel_w
+            dr.rectangle([x - 4, 0, x + 4, THUMB_H], fill=(138, 8, 34))
+            dr.rectangle([x - 1, 0, x + 1, THUMB_H], fill=(255, 58, 136))
+
+    canvas = _apply_classic_2024_red_pink_overlay(canvas, vol_num=vol_num, photo_count=photo_count)
+    canvas.save(output_path, 'JPEG', quality=95)
+    return output_path
+
+
 def generate_thumbnail_and_title(metadata_path: str) -> Dict:
     """Generate thumbnail + title from a video metadata file."""
     with open(metadata_path, 'r', encoding='utf-8') as f:
@@ -1071,12 +1257,50 @@ def generate_thumbnail_and_title(metadata_path: str) -> Dict:
                    if img.get('local_orig') and os.path.exists(img['local_orig'])]
     thumb_rendered = False
 
-    # 1) SINGLE full-bleed hero from the best ORIGINAL photo (2026-12 default).
-    # Face-aware smart crop keeps heads clean while making faces 2x larger on TV.
-    # Ultra-narrow full-body shots (h/w > 1.75) smoothly fall back to a clean
-    # borderless 2-panel split so no figure gets awkwardly zoomed.
+    # 0) 2024 CLASSIC REVIVAL (2026-12-28 owner direction): striking dark-red &
+    # hot-pink 3-panel triptych (or 2-panel diptych) + VOL. XX numeric badge.
+    vol_match = re.search(r'\bvol\.?\s*#?\s*(\d+)\b', title or '', re.I)
+    vol_num = int(vol_match.group(1)) if vol_match else metadata.get('volume_number')
+    photo_count = int(metadata.get('image_count', len(metadata.get('images', []))) or
+                      getattr(config, 'IMAGES_PER_VIDEO', 80))
     ranked_heroes: List[Tuple[float, str, str]] = []
-    if not getattr(config, 'THUMB_SPLIT', False) and video_origs:
+    if getattr(config, 'THUMB_STYLE', '') == 'classic_2024' and video_origs:
+        try:
+            eligible_imgs = [img for img in _with_paths
+                             if img.get('thumb_eligible')
+                             and img.get('local_orig') and os.path.exists(img['local_orig'])]
+            pool = [img['local_orig'] for img in eligible_imgs]
+            pool_hints = [(img.get('generated_caption') or img.get('image_filename') or '')
+                          for img in eligible_imgs]
+            print(f"  Classic-2024 thumbnail pool: {len(pool)} eligible / {len(video_origs)} persisted")
+            if not pool:
+                raise ValueError("no eligible frame")
+            focus = (metadata.get('focus_star') or '').strip()
+            ranked_heroes = _rank_hero_candidates(pool, hints=pool_hints, focus=focus)
+            # Pick up to 3 DISTINCT actresses for the iconic 2024 triptych/diptych look
+            chosen: List[str] = []
+            seen_keys = set()
+            for _, p, k in ranked_heroes:
+                if k and k in seen_keys:
+                    continue
+                chosen.append(p)
+                if k:
+                    seen_keys.add(k)
+                if len(chosen) >= 3:
+                    break
+            if len(chosen) < 2 and len(ranked_heroes) >= 2:
+                chosen = [ranked_heroes[0][1], ranked_heroes[1][1]]
+            if not chosen:
+                chosen = pool[:3]
+            create_classic_2024_thumbnail(chosen, thumbnail_path, vol_num=vol_num, photo_count=photo_count)
+            print(f"  Classic-2024 dark-red/pink thumbnail ({len(chosen)} panels, Vol.{vol_num}): "
+                  f"{[os.path.basename(p) for p in chosen]}")
+            thumb_rendered = True
+        except Exception as e:
+            print(f"  Classic-2024 thumbnail failed ({e}); falling back")
+
+    # 1) SINGLE full-bleed hero from the best ORIGINAL photo.
+    if not thumb_rendered and not getattr(config, 'THUMB_SPLIT', False) and video_origs:
         try:
             eligible_imgs = [img for img in _with_paths
                              if img.get('thumb_eligible')
@@ -1205,11 +1429,17 @@ def generate_thumbnail_and_title(metadata_path: str) -> Dict:
             if len(ranked_heroes) >= 2:
                 alt = next((p for _, p, k in ranked_heroes[1:] if k != ranked_heroes[0][2]), ranked_heroes[1][1])
                 vb = os.path.join(output_dir, f"{base_name}_thumb_B.jpg")
-                create_thumbnail(alt, vb, title_text=thumbnail_text, text_color=text_color)
-                thumb_variants.append(vb)
                 vc = os.path.join(output_dir, f"{base_name}_thumb_C.jpg")
-                create_split_thumbnail([ranked_heroes[0][1], alt], vc)
-                thumb_variants.append(vc)
+                if getattr(config, 'THUMB_STYLE', '') == 'classic_2024':
+                    # B = 2-panel dark-red/pink diptych; C = single hero dark-red/pink
+                    create_classic_2024_thumbnail([ranked_heroes[0][1], alt], vb,
+                                                  vol_num=vol_num, photo_count=photo_count)
+                    create_classic_2024_thumbnail([ranked_heroes[0][1]], vc,
+                                                  vol_num=vol_num, photo_count=photo_count)
+                else:
+                    create_thumbnail(alt, vb, title_text=thumbnail_text, text_color=text_color)
+                    create_split_thumbnail([ranked_heroes[0][1], alt], vc)
+                thumb_variants.extend([vb, vc])
                 print(f"  Saved {len(thumb_variants)} Studio Test & Compare thumbnail variants (A/B/C)")
         except Exception as e:
             print(f"  Thumbnail A/B variants skipped ({e})")
