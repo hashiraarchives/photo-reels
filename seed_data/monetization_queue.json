@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-28T04:50Z",
+  "updated": "2026-12-28T18:28Z",
   "videos": {
     "1y7fMp9dOeU": {
       "ad_safety_audit": {
@@ -129,6 +129,28 @@
       "uploaded_at": "2026-12-28T04:50Z",
       "video_id": "NCtxLCjUGg0"
     },
+    "SGNpSrWXt5Q": {
+      "ad_safety_audit": {
+        "border_trim": true,
+        "contains_synthetic_media": false,
+        "made_for_kids": false,
+        "policy_safe": true,
+        "print_matter_veto": true,
+        "public_domain_pool": true,
+        "total_clips": 80,
+        "vetted_openers": 0,
+        "vision_checked": 0,
+        "vision_rejected": 0
+      },
+      "ads_enabled": false,
+      "ads_enabled_at": "",
+      "last_alerted_at": "",
+      "publish_at": "2026-12-30T13:00Z",
+      "studio_monetization_url": "https://studio.youtube.com/video/SGNpSrWXt5Q/monetization",
+      "title": "80 Nostalgic & Cinematic Classic Hollywood Photos (1930s-1960s) | Vol. 100",
+      "uploaded_at": "2026-12-28T18:28Z",
+      "video_id": "SGNpSrWXt5Q"
+    },
     "SNTled4SE1I": {
       "ad_safety_audit": {
         "contains_synthetic_media": false,
@@ -199,6 +221,28 @@
       "uploaded_at": "2026-12-19T01:12Z",
       "video_id": "e-p-TTb8DZQ"
     },
+    "gDdmn8laS0E": {
+      "ad_safety_audit": {
+        "border_trim": true,
+        "contains_synthetic_media": false,
+        "made_for_kids": false,
+        "policy_safe": true,
+        "print_matter_veto": true,
+        "public_domain_pool": true,
+        "total_clips": 62,
+        "vetted_openers": 0,
+        "vision_checked": 0,
+        "vision_rejected": 0
+      },
+      "ads_enabled": false,
+      "ads_enabled_at": "",
+      "last_alerted_at": "",
+      "publish_at": "2026-12-29T13:00Z",
+      "studio_monetization_url": "https://studio.youtube.com/video/gDdmn8laS0E/monetization",
+      "title": "62 Amazing Classic Photos of Vintage Hollywood Actresses | Nostalgic Vol. 98",
+      "uploaded_at": "2026-12-28T18:00Z",
+      "video_id": "gDdmn8laS0E"
+    },
     "hriI_OG5py8": {
       "ad_safety_audit": {
         "border_trim": true,
@@ -236,6 +280,50 @@
       "title": "Stars and Everyday Americans: Rare Color and Archive Photos (1920s-1970s)",
       "uploaded_at": "2026-12-10T10:34Z",
       "video_id": "iG3pIo-uNzE"
+    },
+    "kkLo0sBd6YQ": {
+      "ad_safety_audit": {
+        "border_trim": true,
+        "contains_synthetic_media": false,
+        "made_for_kids": false,
+        "policy_safe": true,
+        "print_matter_veto": true,
+        "public_domain_pool": true,
+        "total_clips": 80,
+        "vetted_openers": 0,
+        "vision_checked": 0,
+        "vision_rejected": 0
+      },
+      "ads_enabled": false,
+      "ads_enabled_at": "",
+      "last_alerted_at": "",
+      "publish_at": "2026-12-30T03:30Z",
+      "studio_monetization_url": "https://studio.youtube.com/video/kkLo0sBd6YQ/monetization",
+      "title": "Classic, Nostalgic & Cinematic Hollywood | 80 Amazing Rare Photos Vol. 99",
+      "uploaded_at": "2026-12-28T18:14Z",
+      "video_id": "kkLo0sBd6YQ"
+    },
+    "m244vG5Nf6w": {
+      "ad_safety_audit": {
+        "border_trim": true,
+        "contains_synthetic_media": false,
+        "made_for_kids": false,
+        "policy_safe": true,
+        "print_matter_veto": true,
+        "public_domain_pool": true,
+        "total_clips": 75,
+        "vetted_openers": 0,
+        "vision_checked": 0,
+        "vision_rejected": 0
+      },
+      "ads_enabled": false,
+      "ads_enabled_at": "",
+      "last_alerted_at": "",
+      "publish_at": "2026-12-29T03:30Z",
+      "studio_monetization_url": "https://studio.youtube.com/video/m244vG5Nf6w/monetization",
+      "title": "Actress, Actor, and Pinups Vol. 97 | 75 Nostalgic Cinematic Classic Photos",
+      "uploaded_at": "2026-12-28T17:47Z",
+      "video_id": "m244vG5Nf6w"
     },
     "mDbpabfV5h8": {
       "ad_safety_audit": {
