@@ -1,13 +1,13 @@
 {
- "updated": "2026-12-27",
- "n_measured": 153,
+ "updated": "2026-12-28",
+ "n_measured": 151,
  "median_first_days_views": {
   "short": 575,
   "long": 111.5
  },
  "median_retention": {
   "short": null,
-  "long": 12.4
+  "long": 11.7
  },
  "short_kind_weights": {
   "star": 0.086,
@@ -33,12 +33,12 @@
   "short:theme:oscars           n=4   score=+0.17",
   "short:theme:talkies          n=5   score=+0.11",
   "short:theme:golden           n=5   score=+0.10",
-  "long:thumb:poster            n=14  score=+0.00",
-  "long:thumb:plain             n=8   score=-0.01",
-  "short:timeline               n=72  score=-0.01",
+  "long:thumb:poster            n=14  score=+0.01",
+  "short:timeline               n=70  score=-0.02",
   "long:star                    n=20  score=-0.02",
-  "long:mixed                   n=15  score=-0.04",
+  "long:thumb:plain             n=9   score=-0.03",
   "long:theme:beach             n=2   score=-0.05",
+  "long:mixed                   n=15  score=-0.05",
   "long:theme:couples           n=1   score=-0.09",
   "short:theme                  n=34  score=-0.17",
   "short:theme:beach            n=4   score=-0.31",
