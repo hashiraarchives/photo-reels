@@ -1,6 +1,28 @@
 {
-  "updated": "2026-12-29T04:53Z",
+  "updated": "2026-12-29T16:36Z",
   "videos": {
+    "-v7FDOCfsmw": {
+      "ad_safety_audit": {
+        "border_trim": true,
+        "contains_synthetic_media": false,
+        "made_for_kids": false,
+        "policy_safe": true,
+        "print_matter_veto": true,
+        "public_domain_pool": true,
+        "total_clips": 80,
+        "vetted_openers": 0,
+        "vision_checked": 0,
+        "vision_rejected": 0
+      },
+      "ads_enabled": false,
+      "ads_enabled_at": "",
+      "last_alerted_at": "",
+      "publish_at": "2027-01-02T03:30Z",
+      "studio_monetization_url": "https://studio.youtube.com/video/-v7FDOCfsmw/monetization",
+      "title": "Amazing Vintage Hollywood Photos Vol. 105 | 80 Classic & Nostalgic Rare Images",
+      "uploaded_at": "2026-12-29T15:54Z",
+      "video_id": "-v7FDOCfsmw"
+    },
     "1y7fMp9dOeU": {
       "ad_safety_audit": {
         "contains_synthetic_media": false,
@@ -265,6 +287,28 @@
       "uploaded_at": "2026-12-29T04:53Z",
       "video_id": "XnTQOnxQl28"
     },
+    "ZOO0cbqQriI": {
+      "ad_safety_audit": {
+        "border_trim": true,
+        "contains_synthetic_media": false,
+        "made_for_kids": false,
+        "policy_safe": true,
+        "print_matter_veto": true,
+        "public_domain_pool": true,
+        "total_clips": 73,
+        "vetted_openers": 0,
+        "vision_checked": 0,
+        "vision_rejected": 0
+      },
+      "ads_enabled": false,
+      "ads_enabled_at": "",
+      "last_alerted_at": "",
+      "publish_at": "2027-01-03T03:30Z",
+      "studio_monetization_url": "https://studio.youtube.com/video/ZOO0cbqQriI/monetization",
+      "title": "Ginger Rogers, Fred Astaire, Marlon Brando & 70 Classic Hollywood Legends Vol. 107",
+      "uploaded_at": "2026-12-29T16:22Z",
+      "video_id": "ZOO0cbqQriI"
+    },
     "e-p-TTb8DZQ": {
       "ad_safety_audit": {
         "border_trim": true,
@@ -467,6 +511,28 @@
       "uploaded_at": "2026-12-13T09:51Z",
       "video_id": "oezJsU5vqd4"
     },
+    "pW105wCfafU": {
+      "ad_safety_audit": {
+        "border_trim": true,
+        "contains_synthetic_media": false,
+        "made_for_kids": false,
+        "policy_safe": true,
+        "print_matter_veto": true,
+        "public_domain_pool": true,
+        "total_clips": 74,
+        "vetted_openers": 0,
+        "vision_checked": 0,
+        "vision_rejected": 0
+      },
+      "ads_enabled": false,
+      "ads_enabled_at": "",
+      "last_alerted_at": "",
+      "publish_at": "2027-01-02T13:00Z",
+      "studio_monetization_url": "https://studio.youtube.com/video/pW105wCfafU/monetization",
+      "title": "Amazing Photos | Actress, Actor, and Pinups Vol. 106 — Classic Hollywood (1920s-1960s)",
+      "uploaded_at": "2026-12-29T16:08Z",
+      "video_id": "pW105wCfafU"
+    },
     "prrjKM57irE": {
       "ad_safety_audit": {
         "border_trim": true,
@@ -542,6 +608,28 @@
       "title": "The Glamour Shots That Made Old Hollywood Unforgettable (1920s-1980s)",
       "uploaded_at": "2026-12-08T07:49Z",
       "video_id": "yMXoHVdWCaI"
+    },
+    "yuC0CluBec8": {
+      "ad_safety_audit": {
+        "border_trim": true,
+        "contains_synthetic_media": false,
+        "made_for_kids": false,
+        "policy_safe": true,
+        "print_matter_veto": true,
+        "public_domain_pool": true,
+        "total_clips": 80,
+        "vetted_openers": 0,
+        "vision_checked": 0,
+        "vision_rejected": 0
+      },
+      "ads_enabled": false,
+      "ads_enabled_at": "",
+      "last_alerted_at": "",
+      "publish_at": "2027-01-03T13:00Z",
+      "studio_monetization_url": "https://studio.youtube.com/video/yuC0CluBec8/monetization",
+      "title": "Joan Crawford, Ginger Rogers, Frank Sinatra & 77 Classic Hollywood Legends Vol. 108",
+      "uploaded_at": "2026-12-29T16:36Z",
+      "video_id": "yuC0CluBec8"
     }
   }
 }
