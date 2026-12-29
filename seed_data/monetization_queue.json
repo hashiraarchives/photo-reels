@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-28T18:28Z",
+  "updated": "2026-12-29T04:53Z",
   "videos": {
     "1y7fMp9dOeU": {
       "ad_safety_audit": {
@@ -129,6 +129,50 @@
       "uploaded_at": "2026-12-28T04:50Z",
       "video_id": "NCtxLCjUGg0"
     },
+    "OmtU-1llySU": {
+      "ad_safety_audit": {
+        "border_trim": true,
+        "contains_synthetic_media": false,
+        "made_for_kids": false,
+        "policy_safe": true,
+        "print_matter_veto": true,
+        "public_domain_pool": true,
+        "total_clips": 78,
+        "vetted_openers": 0,
+        "vision_checked": 0,
+        "vision_rejected": 0
+      },
+      "ads_enabled": false,
+      "ads_enabled_at": "",
+      "last_alerted_at": "",
+      "publish_at": "2027-01-01T03:30Z",
+      "studio_monetization_url": "https://studio.youtube.com/video/OmtU-1llySU/monetization",
+      "title": "Jean Harlow, Myrna Loy, Rita Hayworth & 75 Classic Hollywood Legends Vol. 103",
+      "uploaded_at": "2026-12-29T04:41Z",
+      "video_id": "OmtU-1llySU"
+    },
+    "QmcQjhvtd-g": {
+      "ad_safety_audit": {
+        "border_trim": true,
+        "contains_synthetic_media": false,
+        "made_for_kids": false,
+        "policy_safe": true,
+        "print_matter_veto": true,
+        "public_domain_pool": true,
+        "total_clips": 80,
+        "vetted_openers": 0,
+        "vision_checked": 0,
+        "vision_rejected": 0
+      },
+      "ads_enabled": false,
+      "ads_enabled_at": "",
+      "last_alerted_at": "",
+      "publish_at": "2026-12-31T13:00Z",
+      "studio_monetization_url": "https://studio.youtube.com/video/QmcQjhvtd-g/monetization",
+      "title": "80 Amazing Photos of Classic Hollywood Legends & Pinups (1930s-1960s) Vol. 102",
+      "uploaded_at": "2026-12-29T04:28Z",
+      "video_id": "QmcQjhvtd-g"
+    },
     "SGNpSrWXt5Q": {
       "ad_safety_audit": {
         "border_trim": true,
@@ -199,6 +243,28 @@
       "uploaded_at": "2026-12-09T06:59Z",
       "video_id": "WwVrTjkT4I4"
     },
+    "XnTQOnxQl28": {
+      "ad_safety_audit": {
+        "border_trim": true,
+        "contains_synthetic_media": false,
+        "made_for_kids": false,
+        "policy_safe": true,
+        "print_matter_veto": true,
+        "public_domain_pool": true,
+        "total_clips": 77,
+        "vetted_openers": 0,
+        "vision_checked": 0,
+        "vision_rejected": 0
+      },
+      "ads_enabled": false,
+      "ads_enabled_at": "",
+      "last_alerted_at": "",
+      "publish_at": "2027-01-01T13:00Z",
+      "studio_monetization_url": "https://studio.youtube.com/video/XnTQOnxQl28/monetization",
+      "title": "77 Amazing Photos: Joan Crawford, Myrna Loy & Classic Stars (1930s-1970s) Vol. 104",
+      "uploaded_at": "2026-12-29T04:53Z",
+      "video_id": "XnTQOnxQl28"
+    },
     "e-p-TTb8DZQ": {
       "ad_safety_audit": {
         "border_trim": true,
@@ -220,6 +286,28 @@
       "title": "The Classic Hollywood Photos Collectors Still Hunt For (1930s-1960s)",
       "uploaded_at": "2026-12-19T01:12Z",
       "video_id": "e-p-TTb8DZQ"
+    },
+    "f5d6xyVVGws": {
+      "ad_safety_audit": {
+        "border_trim": true,
+        "contains_synthetic_media": false,
+        "made_for_kids": false,
+        "policy_safe": true,
+        "print_matter_veto": true,
+        "public_domain_pool": true,
+        "total_clips": 80,
+        "vetted_openers": 0,
+        "vision_checked": 0,
+        "vision_rejected": 0
+      },
+      "ads_enabled": false,
+      "ads_enabled_at": "",
+      "last_alerted_at": "",
+      "publish_at": "2026-12-31T03:30Z",
+      "studio_monetization_url": "https://studio.youtube.com/video/f5d6xyVVGws/monetization",
+      "title": "Amazing Vintage Hollywood Photos Vol. 101 | 80 Classic & Nostalgic Rare Images",
+      "uploaded_at": "2026-12-29T04:16Z",
+      "video_id": "f5d6xyVVGws"
     },
     "gDdmn8laS0E": {
       "ad_safety_audit": {
