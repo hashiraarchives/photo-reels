@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-30T03:07Z",
+  "updated": "2026-12-30T15:19Z",
   "videos": {
     "-v7FDOCfsmw": {
       "ad_safety_audit": {
@@ -146,6 +146,28 @@
       "title": "Lauren Bacall, Lana Turner, Bette Davis & 77 Classic Hollywood Legends Vol. 109",
       "uploaded_at": "2026-12-30T02:30Z",
       "video_id": "ISqCFJ5qo1U"
+    },
+    "LX5SkO35e6A": {
+      "ad_safety_audit": {
+        "border_trim": true,
+        "contains_synthetic_media": false,
+        "made_for_kids": false,
+        "policy_safe": true,
+        "print_matter_veto": true,
+        "public_domain_pool": true,
+        "total_clips": 77,
+        "vetted_openers": 0,
+        "vision_checked": 0,
+        "vision_rejected": 0
+      },
+      "ads_enabled": false,
+      "ads_enabled_at": "",
+      "last_alerted_at": "",
+      "publish_at": "2027-01-06T13:00Z",
+      "studio_monetization_url": "https://studio.youtube.com/video/LX5SkO35e6A/monetization",
+      "title": "Humphrey Bogart, Rita Hayworth & 75 More Classic Hollywood Legends Vol. 114",
+      "uploaded_at": "2026-12-30T15:19Z",
+      "video_id": "LX5SkO35e6A"
     },
     "M13yr4sC_Oc": {
       "ad_safety_audit": {
@@ -680,6 +702,28 @@
       "title": "How Classic Hollywood Style Evolved, Decade by Decade (1930s-1960s)",
       "uploaded_at": "2026-12-27T01:21Z",
       "video_id": "svsxP9mYy6s"
+    },
+    "voV3rdxKA4s": {
+      "ad_safety_audit": {
+        "border_trim": true,
+        "contains_synthetic_media": false,
+        "made_for_kids": false,
+        "policy_safe": true,
+        "print_matter_veto": true,
+        "public_domain_pool": true,
+        "total_clips": 80,
+        "vetted_openers": 0,
+        "vision_checked": 0,
+        "vision_rejected": 0
+      },
+      "ads_enabled": false,
+      "ads_enabled_at": "",
+      "last_alerted_at": "",
+      "publish_at": "2027-01-06T03:30Z",
+      "studio_monetization_url": "https://studio.youtube.com/video/voV3rdxKA4s/monetization",
+      "title": "Actress, Actor, and Pinups Vol. 113: 80 Classic Nostalgic Cinematic Moments",
+      "uploaded_at": "2026-12-30T15:07Z",
+      "video_id": "voV3rdxKA4s"
     },
     "yMXoHVdWCaI": {
       "ad_safety_audit": {
