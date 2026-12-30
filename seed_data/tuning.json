@@ -1,46 +1,46 @@
 {
- "updated": "2026-12-29",
- "n_measured": 146,
+ "updated": "2026-12-30",
+ "n_measured": 144,
  "median_first_days_views": {
   "short": 564.5,
-  "long": 112.5
+  "long": 111.5
  },
  "median_retention": {
   "short": null,
-  "long": 11.0
+  "long": 11.7
  },
  "short_kind_weights": {
-  "star": 0.092,
-  "theme": 0.358,
-  "timeline": 0.551
+  "star": 0.093,
+  "theme": 0.344,
+  "timeline": 0.562
  },
  "short_theme_weights": {
-  "talkies": 0.128,
+  "talkies": 0.131,
   "silent": 0.07,
-  "golden": 0.122,
-  "war": 0.233,
+  "golden": 0.125,
+  "war": 0.221,
   "fifties": 0.07,
   "nicknames": 0.07,
-  "oscars": 0.166,
+  "oscars": 0.171,
   "couples": 0.07,
   "beach": 0.07
  },
- "long_theme_rate": 0.33,
+ "long_theme_rate": 0.34,
  "thumb_poster_rate": 0.0,
  "followups": [],
  "report": [
-  "short:theme:war              n=5   score=+0.33",
+  "short:theme:war              n=4   score=+0.30",
   "short:theme:oscars           n=4   score=+0.18",
   "short:theme:talkies          n=4   score=+0.06",
   "short:theme:golden           n=4   score=+0.04",
-  "long:thumb:poster            n=15  score=+0.00",
-  "short:timeline               n=68  score=-0.02",
-  "long:star                    n=20  score=-0.03",
+  "long:thumb:poster            n=16  score=-0.01",
+  "short:timeline               n=67  score=-0.01",
+  "long:star                    n=20  score=-0.02",
   "long:thumb:plain             n=9   score=-0.03",
-  "long:mixed                   n=15  score=-0.04",
   "long:theme:beach             n=2   score=-0.05",
-  "long:theme:couples           n=1   score=-0.10",
-  "short:theme                  n=31  score=-0.21",
+  "long:mixed                   n=15  score=-0.07",
+  "long:theme:couples           n=1   score=-0.09",
+  "short:theme                  n=30  score=-0.23",
   "short:theme:fifties          n=5   score=-0.31",
   "short:theme:silent           n=1   score=-0.34",
   "short:theme:beach            n=3   score=-0.41",

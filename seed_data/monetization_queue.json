@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-29T16:36Z",
+  "updated": "2026-12-30T03:07Z",
   "videos": {
     "-v7FDOCfsmw": {
       "ad_safety_audit": {
@@ -71,6 +71,28 @@
       "uploaded_at": "2026-12-08T08:18Z",
       "video_id": "DDjeR-LnWHc"
     },
+    "DVFyKyT5R1Y": {
+      "ad_safety_audit": {
+        "border_trim": true,
+        "contains_synthetic_media": false,
+        "made_for_kids": false,
+        "policy_safe": true,
+        "print_matter_veto": true,
+        "public_domain_pool": true,
+        "total_clips": 72,
+        "vetted_openers": 0,
+        "vision_checked": 0,
+        "vision_rejected": 0
+      },
+      "ads_enabled": false,
+      "ads_enabled_at": "",
+      "last_alerted_at": "",
+      "publish_at": "2027-01-05T03:30Z",
+      "studio_monetization_url": "https://studio.youtube.com/video/DVFyKyT5R1Y/monetization",
+      "title": "Actress, Actor, and Pinups Vol. 111 | 72 Nostalgic Cinematic Classic Photos",
+      "uploaded_at": "2026-12-30T02:55Z",
+      "video_id": "DVFyKyT5R1Y"
+    },
     "Hf-2Ro9g7W0": {
       "ad_safety_audit": {
         "contains_synthetic_media": false,
@@ -102,6 +124,28 @@
       "title": "Myrna Loy, Ingrid Bergman and More: Rare Photos That Take You Back (1920s-1960s)",
       "uploaded_at": "2026-12-09T06:45Z",
       "video_id": "HgM4ji-oY8I"
+    },
+    "ISqCFJ5qo1U": {
+      "ad_safety_audit": {
+        "border_trim": true,
+        "contains_synthetic_media": false,
+        "made_for_kids": false,
+        "policy_safe": true,
+        "print_matter_veto": true,
+        "public_domain_pool": true,
+        "total_clips": 80,
+        "vetted_openers": 0,
+        "vision_checked": 0,
+        "vision_rejected": 0
+      },
+      "ads_enabled": false,
+      "ads_enabled_at": "",
+      "last_alerted_at": "",
+      "publish_at": "2027-01-04T03:30Z",
+      "studio_monetization_url": "https://studio.youtube.com/video/ISqCFJ5qo1U/monetization",
+      "title": "Lauren Bacall, Lana Turner, Bette Davis & 77 Classic Hollywood Legends Vol. 109",
+      "uploaded_at": "2026-12-30T02:30Z",
+      "video_id": "ISqCFJ5qo1U"
     },
     "M13yr4sC_Oc": {
       "ad_safety_audit": {
@@ -232,6 +276,50 @@
       "title": "Remember Sophia Loren? Rare Photos That Take You Right Back (1920s-1960s)",
       "uploaded_at": "2026-12-16T10:03Z",
       "video_id": "SNTled4SE1I"
+    },
+    "SOvDInxWCg8": {
+      "ad_safety_audit": {
+        "border_trim": true,
+        "contains_synthetic_media": false,
+        "made_for_kids": false,
+        "policy_safe": true,
+        "print_matter_veto": true,
+        "public_domain_pool": true,
+        "total_clips": 77,
+        "vetted_openers": 0,
+        "vision_checked": 0,
+        "vision_rejected": 0
+      },
+      "ads_enabled": false,
+      "ads_enabled_at": "",
+      "last_alerted_at": "",
+      "publish_at": "2027-01-04T13:00Z",
+      "studio_monetization_url": "https://studio.youtube.com/video/SOvDInxWCg8/monetization",
+      "title": "Ginger Rogers, Marlon Brando, James Stewart & 74 Classic Hollywood Legends Vol. 110",
+      "uploaded_at": "2026-12-30T02:43Z",
+      "video_id": "SOvDInxWCg8"
+    },
+    "Un62PR2hx-8": {
+      "ad_safety_audit": {
+        "border_trim": true,
+        "contains_synthetic_media": false,
+        "made_for_kids": false,
+        "policy_safe": true,
+        "print_matter_veto": true,
+        "public_domain_pool": true,
+        "total_clips": 78,
+        "vetted_openers": 0,
+        "vision_checked": 0,
+        "vision_rejected": 0
+      },
+      "ads_enabled": false,
+      "ads_enabled_at": "",
+      "last_alerted_at": "",
+      "publish_at": "2027-01-05T13:00Z",
+      "studio_monetization_url": "https://studio.youtube.com/video/Un62PR2hx-8/monetization",
+      "title": "Classic, Nostalgic & Cinematic Hollywood | 78 Amazing Rare Photos Vol. 112",
+      "uploaded_at": "2026-12-30T03:07Z",
+      "video_id": "Un62PR2hx-8"
     },
     "VITkuSvel-4": {
       "ad_safety_audit": {
