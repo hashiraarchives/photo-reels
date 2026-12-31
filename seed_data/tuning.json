@@ -1,18 +1,18 @@
 {
- "updated": "2026-12-30",
- "n_measured": 143,
+ "updated": "2026-12-31",
+ "n_measured": 140,
  "median_first_days_views": {
-  "short": 560,
-  "long": 111.5
+  "short": 563.5,
+  "long": 112.0
  },
  "median_retention": {
   "short": null,
-  "long": 11.7
+  "long": 11.0
  },
  "short_kind_weights": {
-  "star": 0.093,
-  "theme": 0.345,
-  "timeline": 0.561
+  "star": 0.081,
+  "theme": 0.354,
+  "timeline": 0.565
  },
  "short_theme_weights": {
   "talkies": 0.131,
@@ -25,27 +25,27 @@
   "couples": 0.07,
   "beach": 0.07
  },
- "long_theme_rate": 0.34,
+ "long_theme_rate": 0.33,
  "thumb_poster_rate": 0.0,
  "followups": [],
  "report": [
   "short:theme:war              n=4   score=+0.30",
-  "short:theme:oscars           n=4   score=+0.19",
-  "short:theme:talkies          n=4   score=+0.07",
-  "short:theme:golden           n=4   score=+0.05",
-  "long:thumb:poster            n=16  score=-0.01",
-  "short:timeline               n=66  score=-0.01",
-  "long:star                    n=20  score=-0.02",
+  "short:theme:oscars           n=4   score=+0.18",
+  "short:theme:talkies          n=4   score=+0.06",
+  "short:theme:golden           n=4   score=+0.04",
+  "long:thumb:poster            n=17  score=-0.01",
+  "short:timeline               n=64  score=-0.02",
   "long:thumb:plain             n=9   score=-0.03",
+  "long:star                    n=21  score=-0.03",
+  "long:mixed                   n=14  score=-0.03",
   "long:theme:beach             n=2   score=-0.05",
-  "long:mixed                   n=15  score=-0.07",
-  "long:theme:couples           n=1   score=-0.09",
+  "long:theme:couples           n=1   score=-0.10",
   "short:theme                  n=30  score=-0.23",
   "short:theme:fifties          n=5   score=-0.31",
   "short:theme:silent           n=1   score=-0.34",
-  "short:theme:beach            n=3   score=-0.40",
+  "short:theme:beach            n=3   score=-0.41",
   "short:theme:nicknames        n=2   score=-0.43",
   "short:theme:couples          n=3   score=-0.56",
-  "short:star                   n=9   score=-0.82"
+  "short:star                   n=8   score=-0.89"
  ]
 }

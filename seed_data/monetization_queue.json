@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31T01:13Z",
+  "updated": "2026-12-31T02:14Z",
   "videos": {
     "-v7FDOCfsmw": {
       "ad_safety_audit": {
@@ -216,6 +216,28 @@
       "title": "73 Amazing Classic Photos of Vintage Hollywood Actresses | Nostalgic Vol. 97",
       "uploaded_at": "2026-12-28T04:50Z",
       "video_id": "NCtxLCjUGg0"
+    },
+    "NfXiFjfZ-3M": {
+      "ad_safety_audit": {
+        "border_trim": true,
+        "contains_synthetic_media": false,
+        "made_for_kids": false,
+        "policy_safe": true,
+        "print_matter_veto": true,
+        "public_domain_pool": true,
+        "total_clips": 69,
+        "vetted_openers": 0,
+        "vision_checked": 0,
+        "vision_rejected": 0
+      },
+      "ads_enabled": false,
+      "ads_enabled_at": "",
+      "last_alerted_at": "",
+      "publish_at": "2027-01-07T03:30Z",
+      "studio_monetization_url": "https://studio.youtube.com/video/NfXiFjfZ-3M/monetization",
+      "title": "Amazing Vintage Hollywood Photos Vol. 115 | 69 Classic & Nostalgic Rare Images",
+      "uploaded_at": "2026-12-31T02:14Z",
+      "video_id": "NfXiFjfZ-3M"
     },
     "OmtU-1llySU": {
       "ad_safety_audit": {
