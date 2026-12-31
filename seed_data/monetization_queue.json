@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31T02:14Z",
+  "updated": "2026-12-31T15:18Z",
   "videos": {
     "-v7FDOCfsmw": {
       "ad_safety_audit": {
@@ -506,6 +506,28 @@
       "title": "62 Amazing Classic Photos of Vintage Hollywood Actresses | Nostalgic Vol. 98",
       "uploaded_at": "2026-12-28T18:00Z",
       "video_id": "gDdmn8laS0E"
+    },
+    "grhWdjnjXj8": {
+      "ad_safety_audit": {
+        "border_trim": true,
+        "contains_synthetic_media": false,
+        "made_for_kids": false,
+        "policy_safe": true,
+        "print_matter_veto": true,
+        "public_domain_pool": true,
+        "total_clips": 61,
+        "vetted_openers": 0,
+        "vision_checked": 0,
+        "vision_rejected": 0
+      },
+      "ads_enabled": false,
+      "ads_enabled_at": "",
+      "last_alerted_at": "",
+      "publish_at": "2027-01-07T13:00Z",
+      "studio_monetization_url": "https://studio.youtube.com/video/grhWdjnjXj8/monetization",
+      "title": "Ingrid Bergman, Lana Turner, Bebe Daniels & 58 Classic Hollywood Legends Vol. 116",
+      "uploaded_at": "2026-12-31T15:18Z",
+      "video_id": "grhWdjnjXj8"
     },
     "hriI_OG5py8": {
       "ad_safety_audit": {
