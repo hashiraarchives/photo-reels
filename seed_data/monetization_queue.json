@@ -1,5 +1,5 @@
 {
-  "updated": "2027-01-01T02:42Z",
+  "updated": "2027-01-01T15:52Z",
   "videos": {
     "-v7FDOCfsmw": {
       "ad_safety_audit": {
@@ -790,6 +790,28 @@
       "title": "Actress, Actor, and Pinups Vol. 113: 80 Classic Nostalgic Cinematic Moments",
       "uploaded_at": "2026-12-30T15:07Z",
       "video_id": "voV3rdxKA4s"
+    },
+    "xTm0rtB91Io": {
+      "ad_safety_audit": {
+        "border_trim": true,
+        "contains_synthetic_media": false,
+        "made_for_kids": false,
+        "policy_safe": true,
+        "print_matter_veto": true,
+        "public_domain_pool": true,
+        "total_clips": 79,
+        "vetted_openers": 0,
+        "vision_checked": 0,
+        "vision_rejected": 0
+      },
+      "ads_enabled": false,
+      "ads_enabled_at": "",
+      "last_alerted_at": "",
+      "publish_at": "2027-01-08T13:00Z",
+      "studio_monetization_url": "https://studio.youtube.com/video/xTm0rtB91Io/monetization",
+      "title": "Mamie Van Doren, Eva Marie Saint, Katharine Hepburn & 76 Classic Hollywood Legends Vol. 118",
+      "uploaded_at": "2027-01-01T15:52Z",
+      "video_id": "xTm0rtB91Io"
     },
     "yMXoHVdWCaI": {
       "ad_safety_audit": {
