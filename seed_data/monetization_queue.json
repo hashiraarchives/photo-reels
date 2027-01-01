@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31T15:18Z",
+  "updated": "2027-01-01T02:42Z",
   "videos": {
     "-v7FDOCfsmw": {
       "ad_safety_audit": {
@@ -342,6 +342,28 @@
       "title": "Ginger Rogers, Marlon Brando, James Stewart & 74 Classic Hollywood Legends Vol. 110",
       "uploaded_at": "2026-12-30T02:43Z",
       "video_id": "SOvDInxWCg8"
+    },
+    "Tfm4gZatL2E": {
+      "ad_safety_audit": {
+        "border_trim": true,
+        "contains_synthetic_media": false,
+        "made_for_kids": false,
+        "policy_safe": true,
+        "print_matter_veto": true,
+        "public_domain_pool": true,
+        "total_clips": 80,
+        "vetted_openers": 0,
+        "vision_checked": 0,
+        "vision_rejected": 0
+      },
+      "ads_enabled": false,
+      "ads_enabled_at": "",
+      "last_alerted_at": "",
+      "publish_at": "2027-01-08T03:30Z",
+      "studio_monetization_url": "https://studio.youtube.com/video/Tfm4gZatL2E/monetization",
+      "title": "Rita Hayworth, Cary Grant, Elizabeth Taylor & 77 Classic Hollywood Legends Vol. 117",
+      "uploaded_at": "2027-01-01T02:42Z",
+      "video_id": "Tfm4gZatL2E"
     },
     "Un62PR2hx-8": {
       "ad_safety_audit": {
