@@ -1,5 +1,5 @@
 {
-  "updated": "2027-01-01T15:52Z",
+  "updated": "2027-01-02T02:33Z",
   "videos": {
     "-v7FDOCfsmw": {
       "ad_safety_audit": {
@@ -610,6 +610,28 @@
       "title": "Classic, Nostalgic & Cinematic Hollywood | 80 Amazing Rare Photos Vol. 99",
       "uploaded_at": "2026-12-28T18:14Z",
       "video_id": "kkLo0sBd6YQ"
+    },
+    "lTgqvz1HQrQ": {
+      "ad_safety_audit": {
+        "border_trim": true,
+        "contains_synthetic_media": false,
+        "made_for_kids": false,
+        "policy_safe": true,
+        "print_matter_veto": true,
+        "public_domain_pool": true,
+        "total_clips": 71,
+        "vetted_openers": 0,
+        "vision_checked": 0,
+        "vision_rejected": 0
+      },
+      "ads_enabled": false,
+      "ads_enabled_at": "",
+      "last_alerted_at": "",
+      "publish_at": "2027-01-09T03:30Z",
+      "studio_monetization_url": "https://studio.youtube.com/video/lTgqvz1HQrQ/monetization",
+      "title": "Amazing Vintage Hollywood Photos Vol. 119 | 71 Classic & Nostalgic Rare Images",
+      "uploaded_at": "2027-01-02T02:33Z",
+      "video_id": "lTgqvz1HQrQ"
     },
     "m244vG5Nf6w": {
       "ad_safety_audit": {
