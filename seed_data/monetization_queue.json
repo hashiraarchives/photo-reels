@@ -1,5 +1,5 @@
 {
-  "updated": "2027-01-02T02:33Z",
+  "updated": "2027-01-02T14:31Z",
   "videos": {
     "-v7FDOCfsmw": {
       "ad_safety_audit": {
@@ -402,6 +402,28 @@
       "title": "Remember When Hollywood Looked Like This? Rare Glamour Photos (1910s-1970s)",
       "uploaded_at": "2026-12-09T07:14Z",
       "video_id": "VITkuSvel-4"
+    },
+    "Wqi10bbJ--Y": {
+      "ad_safety_audit": {
+        "border_trim": true,
+        "contains_synthetic_media": false,
+        "made_for_kids": false,
+        "policy_safe": true,
+        "print_matter_veto": true,
+        "public_domain_pool": true,
+        "total_clips": 80,
+        "vetted_openers": 0,
+        "vision_checked": 0,
+        "vision_rejected": 0
+      },
+      "ads_enabled": false,
+      "ads_enabled_at": "",
+      "last_alerted_at": "",
+      "publish_at": "2027-01-09T13:00Z",
+      "studio_monetization_url": "https://studio.youtube.com/video/Wqi10bbJ--Y/monetization",
+      "title": "Lana Turner, Spencer Tracy, Orson Welles & 77 Classic Hollywood Legends Vol. 120",
+      "uploaded_at": "2027-01-02T14:31Z",
+      "video_id": "Wqi10bbJ--Y"
     },
     "WwVrTjkT4I4": {
       "ad_safety_audit": {
